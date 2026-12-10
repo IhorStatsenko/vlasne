@@ -1,0 +1,81 @@
+### Roadmap: Власне (Vlasne / Власне²)
+**Цільовий файл у репозиторії:** `docs/roadmap.md`
+
+#### Статус модулів
+
+##### Блок 00: Підготовка та проєктування
+* [x] **Модуль 00_00: Концепція та загальний план (`docs/modules/00_00_overview.md`)**
+  * Зафіксовано позиціонування «Власне²», стек (Flutter, Riverpod, Freezed, Drift SQLite + Wasm, Google Drive `appDataFolder`), Online-First запис та Single-Device сесію.
+* [x] **Модуль 00_01: Функціональні вимоги MVP (`docs/modules/00_01_prd_mvp.md`)**
+  * Погоджено User Stories та Acceptance Criteria (QA) для 6 модулів MVP, безкоштовні публічні API, локалізацію UK/EN, відмову від PDF та AI.
+* [x] **Модуль 00_02: Модель даних та JSON-контракт (`docs/modules/00_02_data_model_and_json_contract.md`)**
+  * Схема таблиць Drift, UUID v4, Decimal як String, `transferGroupId`, `fxRateSnapshot`, єдиний JSON-снепшот із ETag і checksum, перевірка сумісності Drift Wasm та CORS для Web.
+* [x] **Модуль 00_03: Хмарні акаунти та безпека (`docs/modules/00_03_cloud_accounts_and_security.md`) — Dev/Test етап завершено**
+  * Налаштовано Google Cloud Console (Google Drive API + OAuth Consent Screen у режимі `Testing` для `http://localhost:8080` та дефолтного Android `com.example.vlasne`).
+  * Задеплоєно та перевірено тестову версію stateless CORS-проксі (`infra/cors_proxy/worker.js` → `https://vlasne-cors-proxy.ihorstatsenko.workers.dev`).
+  * Політика конфіденційності (текст UK/EN підготовлено у специфікації; публікація відкладена до pre-deploy).
+
+##### Блок 01: Ініціалізація застосунку
+* [ ] **Модуль 01_01: Ініціалізація Flutter, структури та локалізації**
+  * Розгортання проєкту в `d:/dev/projects/vlasne`, Feature-first структура `lib/`, підключення Riverpod, Freezed, Drift (SQLite + Wasm), `flutter_localizations` (UK/EN).
+  * **Нагадування (Android OAuth):** після створення проєкту перевірити фактичний `applicationId` у `android/app/build.gradle.kts` (переконатися, що збігається з `com.example.vlasne` у Google Cloud Console, або оновити Package Name та додати SHA-1 у налаштуваннях OAuth Client ID).
+  * **Нагадування (Git):** додати `.wrangler/` (включно з `.wrangler/cache/wrangler-account.json`) до `.gitignore`.
+* [ ] **Модуль 01_02: Ядро БД Drift та базові провайдери**
+  * Реалізація таблиць, міграцій, `build_runner`, unit-тестів для фінансової точності (`Decimal`).
+
+##### Блок 02: Візуалізація та UI-шар (Stitch MCP)
+* [ ] **Модуль 02_01: Дизайн-система та токени**
+  * Світла/темна тема Material 3, адаптивність Web (`maxWidth: 1200`) / Mobile (`CustomScrollView`).
+* [ ] **Модуль 02_02: Екрани Дашборду, Рахунків та Переказів**
+* [ ] **Модуль 02_03: Екрани Депозитів, Кредитів, ОВДП та Інвестицій**
+* [ ] **Модуль 02_04: Екрани Планувальника Cash Flow та Налаштувань**
+
+##### Блок 03: Синхронізація та приватність (Core Sync)
+* [ ] **Модуль 03_01: Google Sign-In та Drive `appDataFolder` клієнт**
+* [ ] **Модуль 03_02: Single-Device Sync Engine (`activeDeviceId` + `ETag`) та ручний JSON-експорт/імпорт**
+
+##### Блок 04–06: Бізнес-модулі MVP
+* [ ] **Модуль 04_01: Валюти та публічні API (НБУ, Monobank, ПриватБанк)**
+* [ ] **Модуль 04_02: Обігові кошти та зв'язані мультивалютні перекази**
+* [ ] **Модуль 04_03: Депозити (податковий агент / самостійний розрахунок) та кредити**
+* [ ] **Модуль 05_01: ОВДП (API НБУ `depo_securities`, пошук за 4–6 цифрами ISIN, автогенерація купонів)**
+* [ ] **Модуль 05_02: Закордонні/українські акції та криптовалюти**
+* [ ] **Модуль 06_01: Планувальник Cash Flow та підтвердження фактичних зарахувань**
+* [ ] **Модуль 06_02: Консолідований дашборд Net Worth та фільтри активів**
+
+##### Блок 07–08: QA, Реліз та Наступні фази
+* [ ] **Модуль 08_01: Наскрізне QA (Android, iOS, Web + CORS + Offline Read-Only)**
+* [ ] **Модуль 08_02: Реліз MVP (Google Play, App Store, Web)**
+* [ ] **Phase 2 (Автоматизація):** Monobank API, імпорт CSV/XLSX-виписок, періодичні оновлення котирувань за TTL, локальний захист (PIN / біометрія).
+* [ ] **Phase 3 (Розширена аналітика):** Історія динаміки Net Worth, XIRR / TWR, курсові різниці, фінансові цілі та What-If сценарії.
+
+---
+
+#### Pre-deploy / Pre-production Checklist (перед релізом 08_02)
+* [ ] **Google Cloud Console (перехід із `Testing` у `In Production`):**
+  * Перевірити `applicationId` у `android/app/build.gradle.kts` (після `01_01`), додати Release SHA-1 та Google Play App Signing SHA-1 для Android OAuth Client ID (`00_03`).
+  * Створити iOS OAuth Client ID (Bundle ID) та прописати URL scheme у `ios/Runner/Info.plist`.
+  * Додати реальний продакшн-домен у **Authorized JavaScript Origins** (Web OAuth Client ID) на додачу до `http://localhost:8080`.
+  * Зареєструвати пошту `support.vlasne@gmail.com` та вказати її у **User support email**.
+  * Підтвердити домен у Google Search Console, переключити статус із `Testing` на `In Production` і пройти Brand Verification.
+* [ ] **Політика конфіденційності (Privacy Policy):**
+  * Вказати актуальну дату набрання чинності та зареєстровану пошту `support.vlasne@gmail.com` у тексті UK / EN (`00_03`, розділ 4).
+  * Опублікувати сторінку (на сайті або GitHub Pages) і додати посилання в Google Cloud Console, Google Play та App Store.
+* [ ] **Cloudflare Worker (`infra/cors_proxy/worker.js`):**
+  * Зараз задеплоєна тестова версія (`https://vlasne-cors-proxy.ihorstatsenko.workers.dev`) для `localhost`. Перед продакшн-релізом замінити `"https://vlasne.app"` у `ALLOWED_ORIGINS` на реальний продакшн-домен Flutter Web та повторно виконати `wrangler deploy` (`00_03`).
+* [ ] **Flutter Web build config:**
+  * Передати актуальний `--dart-define=CORS_PROXY_BASE_URL=https://vlasne-cors-proxy.ihorstatsenko.workers.dev` у продакшн-збірку Web.
+* [ ] **Web-хостинг (Drift Wasm + Google Sign-In):**
+  * Додати один конфігураційний файл для обраного хостингу (`web/_headers` для Cloudflare Pages або `firebase.json` для Firebase Hosting): `.wasm` має віддаватися з `Content-Type: application/wasm`, а `Cross-Origin-Opener-Policy` — зі значенням `same-origin-allow-popups` (не `same-origin`), щоб працювали OAuth-попапи Google Sign-In (`00_02`, `00_03`).
+* [ ] **Безпека репозиторію (`.gitignore`):**
+  * Перевірити, що `.wrangler/` (зокрема `.wrangler/cache/wrangler-account.json`), `*.jks`, `key.properties` і локальні секрети не відстежуються Git.
+
+---
+
+#### Пам’ятка команд для ручного QA-тестування
+Запускати з папки `d:/dev/projects/vlasne`:
+* **Перевірка списку пристроїв:** `flutter devices`
+* **Перевірка у браузері (Web):** `flutter run -d web-server --web-port=8080 --dart-define=CORS_PROXY_BASE_URL=https://vlasne-cors-proxy.ihorstatsenko.workers.dev` → відкрити в Chrome `http://localhost:8080`
+* **Перевірка на фізичному смартфоні по USB:** `flutter run -d R5CY80CF6WJ`
+* **Перевірка коду та тестів (без збірки):** `flutter analyze` та `flutter test`
+* **Керування під час `flutter run`:** `r` (Hot Reload), `R` (Hot Restart), `q` (вихід).

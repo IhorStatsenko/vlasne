@@ -1,0 +1,41 @@
+# Cloudflare Wrangler (local cache, logs, account info)
+.wrangler/
+
+# Signing keys & local secrets (Android / iOS / Env)
+*.jks
+*.keystore
+key.properties
+*.p12
+*.mobileprovision*
+*.env*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# Dart & Flutter
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.log
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/captures/
+android/**/GeneratedPluginRegistrant.java
+
+# iOS / Xcode
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Runner/GeneratedPluginRegistrant.*
