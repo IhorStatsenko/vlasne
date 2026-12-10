@@ -16,10 +16,10 @@
   * Політика конфіденційності (текст UK/EN підготовлено у специфікації; публікація відкладена до pre-deploy).
 
 ##### Блок 01: Ініціалізація застосунку
-* [ ] **Модуль 01_01: Ініціалізація Flutter, структури та локалізації**
-  * Розгортання проєкту в `d:/dev/projects/vlasne`, Feature-first структура `lib/`, підключення Riverpod, Freezed, Drift (SQLite + Wasm), `flutter_localizations` (UK/EN).
-  * **Нагадування (Android OAuth):** після створення проєкту перевірити фактичний `applicationId` у `android/app/build.gradle.kts` (переконатися, що збігається з `com.example.vlasne` у Google Cloud Console, або оновити Package Name та додати SHA-1 у налаштуваннях OAuth Client ID).
-  * **Нагадування (Git):** додати `.wrangler/` (включно з `.wrangler/cache/wrangler-account.json`) до `.gitignore`.
+* [x] **Модуль 01_01: Ініціалізація Flutter, структури та локалізації**
+  * Розгорнуто Flutter-проєкт (Android, iOS, Web) у `d:/dev/projects/vlasne`, створено Feature-first структуру `lib/`, підключено Riverpod, Freezed, `json_serializable`, Drift (SQLite + Web Wasm: `web/sqlite3.wasm`, `web/drift_worker.dart.js`), `AppConfig` (`CORS_PROXY_BASE_URL`) та локалізацію `flutter_localizations` (`l10n.yaml`, `app_uk.arb`, `app_en.arb`).
+  * Перевірено `android/app/build.gradle.kts`: `applicationId` збігається з `com.example.vlasne` у Google Cloud Console.
+  * Перевірено `.gitignore` (`.wrangler/` ігнорується), пройдено `flutter analyze`, `flutter test` та ручний запуск на Web (`http://localhost:8080`) і Android (`R5CY80CF6WJ`).
 * [ ] **Модуль 01_02: Ядро БД Drift та базові провайдери**
   * Реалізація таблиць, міграцій, `build_runner`, unit-тестів для фінансової точності (`Decimal`).
 
@@ -53,7 +53,7 @@
 
 #### Pre-deploy / Pre-production Checklist (перед релізом 08_02)
 * [ ] **Google Cloud Console (перехід із `Testing` у `In Production`):**
-  * Перевірити `applicationId` у `android/app/build.gradle.kts` (після `01_01`), додати Release SHA-1 та Google Play App Signing SHA-1 для Android OAuth Client ID (`00_03`).
+  * `applicationId` підтверджено як `com.example.vlasne`; перед релізом додати Release SHA-1 та Google Play App Signing SHA-1 для Android OAuth Client ID (`00_03`).
   * Створити iOS OAuth Client ID (Bundle ID) та прописати URL scheme у `ios/Runner/Info.plist`.
   * Додати реальний продакшн-домен у **Authorized JavaScript Origins** (Web OAuth Client ID) на додачу до `http://localhost:8080`.
   * Зареєструвати пошту `support.vlasne@gmail.com` та вказати її у **User support email**.

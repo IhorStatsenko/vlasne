@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "Vlasne",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "dashboardTitle": "Dashboard",
+  "@dashboardTitle": {
+    "description": "Title of the main Net Worth dashboard"
+  },
+  "offlineReadOnlyBanner": "Offline mode: read-only access. Connect to the internet to make changes.",
+  "@offlineReadOnlyBanner": {
+    "description": "Banner shown when the device is offline and editing is disabled"
+  }
+}
