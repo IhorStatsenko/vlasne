@@ -20,8 +20,11 @@
   * Розгорнуто Flutter-проєкт (Android, iOS, Web) у `d:/dev/projects/vlasne`, створено Feature-first структуру `lib/`, підключено Riverpod, Freezed, `json_serializable`, Drift (SQLite + Web Wasm: `web/sqlite3.wasm`, `web/drift_worker.dart.js`), `AppConfig` (`CORS_PROXY_BASE_URL`) та локалізацію `flutter_localizations` (`l10n.yaml`, `app_uk.arb`, `app_en.arb`).
   * Перевірено `android/app/build.gradle.kts`: `applicationId` збігається з `com.example.vlasne` у Google Cloud Console.
   * Перевірено `.gitignore` (`.wrangler/` ігнорується), пройдено `flutter analyze`, `flutter test` та ручний запуск на Web (`http://localhost:8080`) і Android (`R5CY80CF6WJ`).
-* [ ] **Модуль 01_02: Ядро БД Drift та базові провайдери**
-  * Реалізація таблиць, міграцій, `build_runner`, unit-тестів для фінансової точності (`Decimal`).
+
+* [x] **Модуль 01_02: Ядро БД Drift та базові провайдери**
+  * Реалізовано утиліти (`DecimalUtils`, `UuidUtils`), 14 enum, Freezed-моделі та `build.yaml` (`explicit_to_json`).
+  * Налаштовано всі 12 таблиць Drift з індексами, `PRAGMA foreign_keys = ON`, `AppDatabase` (Mobile + Web Wasm) та Riverpod-провайдери (`appDatabaseProvider`, `userSettingsProvider`).
+  * Верифіковано через `build_runner`, `flutter analyze` і `flutter test` (18/18 тестів).
 
 ##### Блок 02: Візуалізація та UI-шар (Stitch MCP)
 * [ ] **Модуль 02_01: Дизайн-система та токени**

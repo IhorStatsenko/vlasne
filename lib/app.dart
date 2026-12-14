@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/providers/user_settings_provider.dart';
 import 'l10n/app_localizations.dart';
 
 /// Root widget of the Vlasne application.
@@ -12,6 +13,11 @@ class VlasneApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(userSettingsProvider).value;
+    final activeLocale = settings == null
+        ? null
+        : Locale(settings.locale.languageCode);
+
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
@@ -30,6 +36,7 @@ class VlasneApp extends ConsumerWidget {
           brightness: Brightness.dark,
         ),
       ),
+      locale: activeLocale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: _resolveLocale,

@@ -1,41 +1,64 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:vlasne/app.dart';
+import 'package:vlasne/core/database/app_database.dart';
+import 'package:vlasne/core/models/enums.dart';
+import 'package:vlasne/core/models/user_settings_model.dart';
+import 'package:vlasne/core/providers/database_provider.dart';
+import 'package:vlasne/core/providers/user_settings_provider.dart';
 
 void main() {
-  testWidgets('VlasneApp renders English fallback locale by default', (
+  testWidgets('VlasneApp loads persisted Ukrainian locale and switches reactively to English', (
     WidgetTester tester,
   ) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
 
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: VlasneApp(),
-      ),
+    final container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
     );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Vlasne'), findsOneWidget);
-    expect(find.text('Dashboard'), findsOneWidget);
-  });
-
-  testWidgets('VlasneApp resolves Ukrainian locale when system locale is uk', (
-    WidgetTester tester,
-  ) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('uk', 'UA')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    addTearDown(container.dispose);
 
     await tester.pumpWidget(
-      const ProviderScope(
-        child: VlasneApp(),
+      UncontrolledProviderScope(
+        container: container,
+        child: const VlasneApp(),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Власне'), findsOneWidget);
     expect(find.text('Дашборд'), findsOneWidget);
+
+    await container.read(userSettingsProvider.notifier).updateLocale(AppLocale.en);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vlasne'), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
+  });
+
+  testWidgets('VlasneApp falls back to English when system locale is unsupported and DB locale is loading', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          userSettingsProvider.overrideWithBuild(
+            (ref, notifier) => const Stream<UserSettingsModel>.empty(),
+          ),
+        ],
+        child: const VlasneApp(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Vlasne'), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
   });
 }
