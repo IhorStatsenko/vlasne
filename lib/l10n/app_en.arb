@@ -11,5 +11,57 @@
   "offlineReadOnlyBanner": "Offline mode: read-only access. Connect to the internet to make changes.",
   "@offlineReadOnlyBanner": {
     "description": "Banner shown when the device is offline and editing is disabled"
+  },
+  "sessionHijackedBanner": "Active session was taken over by another device. This session is disconnected.",
+  "@sessionHijackedBanner": {
+    "description": "Banner shown when another device takes over the single active Drive session"
+  },
+  "reconnectAction": "Reconnect",
+  "@reconnectAction": {
+    "description": "Button label to re-establish the active sync session"
+  },
+  "closeAction": "Close",
+  "@closeAction": {
+    "description": "Button tooltip or label to close a dialog or sheet"
+  },
+  "saveAction": "Save",
+  "@saveAction": {
+    "description": "Primary form save button label"
+  },
+  "cancelAction": "Cancel",
+  "@cancelAction": {
+    "description": "Secondary form cancel button label"
+  },
+  "navDashboard": "Dashboard",
+  "@navDashboard": {
+    "description": "Navigation label for the Dashboard tab"
+  },
+  "navAccounts": "Accounts",
+  "@navAccounts": {
+    "description": "Navigation label for the Accounts tab"
+  },
+  "navPlanner": "Planner",
+  "@navPlanner": {
+    "description": "Navigation label for the Cash Flow Planner tab"
+  },
+  "navAssets": "Assets",
+  "@navAssets": {
+    "description": "Navigation label for the Assets tab"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Navigation label for the Settings tab"
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Option label for system default theme mode"
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Option label for light theme mode"
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Option label for dark theme mode"
   }
 }

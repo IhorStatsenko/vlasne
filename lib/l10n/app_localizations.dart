@@ -112,6 +112,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline mode: read-only access. Connect to the internet to make changes.'**
   String get offlineReadOnlyBanner;
+
+  /// Banner shown when another device takes over the single active Drive session
+  ///
+  /// In en, this message translates to:
+  /// **'Active session was taken over by another device. This session is disconnected.'**
+  String get sessionHijackedBanner;
+
+  /// Button label to re-establish the active sync session
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get reconnectAction;
+
+  /// Button tooltip or label to close a dialog or sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
+
+  /// Primary form save button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveAction;
+
+  /// Secondary form cancel button label
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// Navigation label for the Dashboard tab
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// Navigation label for the Accounts tab
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get navAccounts;
+
+  /// Navigation label for the Cash Flow Planner tab
+  ///
+  /// In en, this message translates to:
+  /// **'Planner'**
+  String get navPlanner;
+
+  /// Navigation label for the Assets tab
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get navAssets;
+
+  /// Navigation label for the Settings tab
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// Option label for system default theme mode
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Option label for light theme mode
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Option label for dark theme mode
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
 }
 
 class _AppLocalizationsDelegate

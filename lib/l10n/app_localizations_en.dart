@@ -18,4 +18,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineReadOnlyBanner =>
       'Offline mode: read-only access. Connect to the internet to make changes.';
+
+  @override
+  String get sessionHijackedBanner =>
+      'Active session was taken over by another device. This session is disconnected.';
+
+  @override
+  String get reconnectAction => 'Reconnect';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navAccounts => 'Accounts';
+
+  @override
+  String get navPlanner => 'Planner';
+
+  @override
+  String get navAssets => 'Assets';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }

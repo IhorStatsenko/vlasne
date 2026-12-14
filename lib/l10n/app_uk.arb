@@ -2,5 +2,18 @@
   "@@locale": "uk",
   "appTitle": "Власне",
   "dashboardTitle": "Дашборд",
-  "offlineReadOnlyBanner": "Офлайн-режим: лише перегляд. Підключіться до інтернету для внесення змін."
+  "offlineReadOnlyBanner": "Офлайн-режим: лише перегляд. Підключіться до інтернету для внесення змін.",
+  "sessionHijackedBanner": "Активна сесія перехоплена іншим пристроєм. Поточну сесію відключено.",
+  "reconnectAction": "Підключити знову",
+  "closeAction": "Закрити",
+  "saveAction": "Зберегти",
+  "cancelAction": "Скасувати",
+  "navDashboard": "Дашборд",
+  "navAccounts": "Рахунки",
+  "navPlanner": "Планувальник",
+  "navAssets": "Активи",
+  "navSettings": "Налаштування",
+  "themeSystem": "Системна",
+  "themeLight": "Світла",
+  "themeDark": "Темна"
 }

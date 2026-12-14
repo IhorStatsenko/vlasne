@@ -1,0 +1,98 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../theme/app_tokens.dart';
+
+/// Opens an adaptive form modal following `GEMINI.md` conventions:
+/// - On Web (`kIsWeb`), displays a centered [Dialog] constrained to
+///   [VlasneBreakpoints.modalMaxWidth] (`480dp`).
+/// - On Mobile (`!kIsWeb`), displays a keyboard-aware modal bottom sheet.
+///
+/// Always isolates keyboard focus traversal inside the modal via [FocusScope]
+/// and [FocusTraversalGroup].
+Future<T?> showAdaptiveFormModal<T>({
+  required BuildContext context,
+  required String title,
+  required WidgetBuilder builder,
+}) {
+  Widget buildContent(BuildContext modalContext) {
+    final l10n = AppLocalizations.of(modalContext);
+    final textTheme = Theme.of(modalContext).textTheme;
+
+    return FocusScope(
+      autofocus: true,
+      child: FocusTraversalGroup(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                VlasneSpacing.lg,
+                VlasneSpacing.md,
+                VlasneSpacing.sm,
+                VlasneSpacing.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: l10n?.closeAction,
+                    onPressed: () => Navigator.of(modalContext).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(VlasneSpacing.lg),
+                child: builder(modalContext),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  if (kIsWeb) {
+    return showDialog<T>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return Dialog(
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: VlasneBreakpoints.modalMaxWidth,
+            ),
+            child: buildContent(dialogContext),
+          ),
+        );
+      },
+    );
+  }
+
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (BuildContext sheetContext) {
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: buildContent(sheetContext),
+      );
+    },
+  );
+}
