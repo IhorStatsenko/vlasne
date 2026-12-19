@@ -63,5 +63,412 @@
   "themeDark": "Dark",
   "@themeDark": {
     "description": "Option label for dark theme mode"
+  },
+  "quickActionTitle": "Quick Action",
+  "@quickActionTitle": {
+    "description": "Title of the quick action selector modal"
+  },
+  "addOperationAction": "Add Operation",
+  "@addOperationAction": {
+    "description": "Button label to add an income, expense, or balance adjustment operation"
+  },
+  "transferAction": "Transfer",
+  "@transferAction": {
+    "description": "Button label to create a transfer between accounts"
+  },
+  "addAccountAction": "Add Account",
+  "@addAccountAction": {
+    "description": "Button label to create a new liquid account"
+  },
+  "viewAllAction": "View all",
+  "@viewAllAction": {
+    "description": "Link label to view all items in a section"
+  },
+  "refreshAction": "Refresh",
+  "@refreshAction": {
+    "description": "Tooltip or button label to refresh data"
+  },
+  "toggleThemeTooltip": "Toggle color theme",
+  "@toggleThemeTooltip": {
+    "description": "Tooltip for the theme switcher button"
+  },
+  "comingSoonPlaceholder": "This section will be implemented in upcoming modules.",
+  "@comingSoonPlaceholder": {
+    "description": "Placeholder text for sections not yet implemented"
+  },
+  "netWorthTitle": "Net Worth",
+  "@netWorthTitle": {
+    "description": "Title of the Net Worth hero card"
+  },
+  "netWorthSubtitle": "Consolidated wealth and cash flow across UAH, USD, and EUR.",
+  "@netWorthSubtitle": {
+    "description": "Subtitle under the Net Worth dashboard header"
+  },
+  "netWorthFilterIndicator": "Filter: {included} of {total} assets included",
+  "@netWorthFilterIndicator": {
+    "description": "Badge showing how many assets are included when a filter is active",
+    "placeholders": {
+      "included": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "netWorthAllIncluded": "Included: {total} of {total} assets",
+  "@netWorthAllIncluded": {
+    "description": "Badge showing all assets are included in Net Worth",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAssetsAction": "Filter assets",
+  "@filterAssetsAction": {
+    "description": "Button label to open the Net Worth inclusion filter modal"
+  },
+  "filterAssetsModalTitle": "Net Worth Composition",
+  "@filterAssetsModalTitle": {
+    "description": "Title of the asset inclusion filter modal"
+  },
+  "filterAssetsModalHint": "Select categories included in your total Net Worth.",
+  "@filterAssetsModalHint": {
+    "description": "Helper text inside the asset inclusion filter modal"
+  },
+  "capitalStructureTitle": "Capital Structure",
+  "@capitalStructureTitle": {
+    "description": "Title of the capital breakdown card"
+  },
+  "categoriesCountLabel": "{count} categories",
+  "@categoriesCountLabel": {
+    "description": "Count of capital categories displayed in the card header",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryLiquidAccounts": "Liquid Accounts",
+  "@categoryLiquidAccounts": {
+    "description": "Capital category name for liquid accounts"
+  },
+  "categoryDeposits": "Deposits",
+  "@categoryDeposits": {
+    "description": "Capital category name for bank deposits"
+  },
+  "categoryOvdp": "OVDP",
+  "@categoryOvdp": {
+    "description": "Capital category name for Ukrainian government bonds"
+  },
+  "categoryStocks": "Stocks & ETFs",
+  "@categoryStocks": {
+    "description": "Capital category name for stocks and ETFs"
+  },
+  "categoryCrypto": "Crypto",
+  "@categoryCrypto": {
+    "description": "Capital category name for cryptocurrency"
+  },
+  "categoryLoans": "Loans",
+  "@categoryLoans": {
+    "description": "Capital category name for loans and liabilities"
+  },
+  "upcomingCashFlowTitle": "Upcoming Cash Flow",
+  "@upcomingCashFlowTitle": {
+    "description": "Title of the Upcoming Cash Flow dashboard card"
+  },
+  "pendingConfirmationBadge": "Pending confirmation",
+  "@pendingConfirmationBadge": {
+    "description": "Badge label for cash flow events awaiting user confirmation"
+  },
+  "plannedStatusBadge": "Planned",
+  "@plannedStatusBadge": {
+    "description": "Badge label for scheduled future cash flow events"
+  },
+  "confirmAction": "Confirm",
+  "@confirmAction": {
+    "description": "Button label to confirm a pending cash flow item"
+  },
+  "recentOperationsTitle": "Recent Operations",
+  "@recentOperationsTitle": {
+    "description": "Title of the Recent Operations dashboard card"
+  },
+  "currencyRatesTitle": "Currency Rates",
+  "@currencyRatesTitle": {
+    "description": "Title of the Currency Rates card"
+  },
+  "fxSourceNbu": "NBU",
+  "@fxSourceNbu": {
+    "description": "National Bank of Ukraine exchange rate source"
+  },
+  "fxSourceMonobank": "Monobank",
+  "@fxSourceMonobank": {
+    "description": "Monobank exchange rate source"
+  },
+  "fxSourcePrivatbank": "PrivatBank",
+  "@fxSourcePrivatbank": {
+    "description": "PrivatBank exchange rate source"
+  },
+  "fxOfficialLabel": "Official",
+  "@fxOfficialLabel": {
+    "description": "Label for official NBU exchange rate"
+  },
+  "fxBuySellLabel": "Buy / Sell",
+  "@fxBuySellLabel": {
+    "description": "Label for bank buy/sell exchange rate pair"
+  },
+  "fxLastUpdated": "Updated: {time}",
+  "@fxLastUpdated": {
+    "description": "Timestamp label for when FX rates were last refreshed",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsTitle": "Accounts",
+  "@accountsTitle": {
+    "description": "Title of the Accounts screen"
+  },
+  "accountsSubtitle": "Liquid balances across cards, bank accounts, cash, and envelopes.",
+  "@accountsSubtitle": {
+    "description": "Subtitle on the Accounts screen"
+  },
+  "totalIncludedLabel": "Total included",
+  "@totalIncludedLabel": {
+    "description": "Label for total balance of accounts included in Net Worth"
+  },
+  "accountTypeCash": "Cash",
+  "@accountTypeCash": {
+    "description": "Account type label for cash"
+  },
+  "accountTypeCard": "Card",
+  "@accountTypeCard": {
+    "description": "Account type label for payment card"
+  },
+  "accountTypeBankAccount": "Bank Account",
+  "@accountTypeBankAccount": {
+    "description": "Account type label for bank account"
+  },
+  "accountTypeEnvelope": "Envelope",
+  "@accountTypeEnvelope": {
+    "description": "Account type label for savings envelope"
+  },
+  "includeInNetWorthBadge": "Include in Net Worth",
+  "@includeInNetWorthBadge": {
+    "description": "Badge indicating an account is included in Net Worth"
+  },
+  "excludedFromNetWorthBadge": "Excluded",
+  "@excludedFromNetWorthBadge": {
+    "description": "Badge indicating an account is excluded from Net Worth"
+  },
+  "archivedAccountsHeader": "Archived accounts ({count})",
+  "@archivedAccountsHeader": {
+    "description": "Collapsible header for archived accounts",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noActiveAccounts": "No active accounts yet. Add your first account.",
+  "@noActiveAccounts": {
+    "description": "Empty state text when there are no active accounts"
+  },
+  "backToAccountsTooltip": "Back to Accounts",
+  "@backToAccountsTooltip": {
+    "description": "Tooltip for back button on account details screen"
+  },
+  "currentBalanceLabel": "Current Balance",
+  "@currentBalanceLabel": {
+    "description": "Label above the account balance on account details screen"
+  },
+  "adjustBalanceAction": "Adjust Balance",
+  "@adjustBalanceAction": {
+    "description": "Button label to adjust an account balance"
+  },
+  "editAccountAction": "Edit Account",
+  "@editAccountAction": {
+    "description": "Button label to edit an account"
+  },
+  "archiveAccountAction": "Archive",
+  "@archiveAccountAction": {
+    "description": "Action label to archive an account"
+  },
+  "unarchiveAccountAction": "Unarchive",
+  "@unarchiveAccountAction": {
+    "description": "Action label to restore an archived account"
+  },
+  "archiveNonZeroWarningTitle": "Archive account with non-zero balance?",
+  "@archiveNonZeroWarningTitle": {
+    "description": "Warning dialog title when archiving an account with non-zero balance"
+  },
+  "archiveNonZeroWarningBody": "Account \"{name}\" still has a balance of {balance}. Archiving it will hide it from active accounts and exclude it from Net Worth.",
+  "@archiveNonZeroWarningBody": {
+    "description": "Warning dialog body when archiving an account with non-zero balance",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveConfirmAction": "Archive",
+  "@archiveConfirmAction": {
+    "description": "Confirm button label in archive warning dialog"
+  },
+  "transactionsSectionTitle": "Transactions",
+  "@transactionsSectionTitle": {
+    "description": "Title of the transactions list on Account Details screen"
+  },
+  "noTransactionsYet": "No transactions on this account yet.",
+  "@noTransactionsYet": {
+    "description": "Empty state text when an account has no transactions"
+  },
+  "txTypeIncome": "Income",
+  "@txTypeIncome": {
+    "description": "Transaction label for income"
+  },
+  "txTypeExpense": "Expense",
+  "@txTypeExpense": {
+    "description": "Transaction label for expense"
+  },
+  "txTypeBalanceAdjustment": "Balance Adjustment",
+  "@txTypeBalanceAdjustment": {
+    "description": "Transaction label for balance adjustment"
+  },
+  "txTypeTransferTo": "Transfer to {account}",
+  "@txTypeTransferTo": {
+    "description": "Transaction title for outgoing transfer",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "txTypeTransferFrom": "Transfer from {account}",
+  "@txTypeTransferFrom": {
+    "description": "Transaction title for incoming transfer",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "pairedTransferSubtitle": "Paired Transfer",
+  "@pairedTransferSubtitle": {
+    "description": "Subtitle label for a linked multicurrency transfer"
+  },
+  "feeLabel": "Fee: {amount}",
+  "@feeLabel": {
+    "description": "Label showing transfer fee",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accountNameLabel": "Account name",
+  "@accountNameLabel": {
+    "description": "Form field label for account name"
+  },
+  "accountTypeLabel": "Account type",
+  "@accountTypeLabel": {
+    "description": "Form field label for account type"
+  },
+  "currencyLabel": "Currency",
+  "@currencyLabel": {
+    "description": "Form field label for currency"
+  },
+  "initialBalanceLabel": "Balance",
+  "@initialBalanceLabel": {
+    "description": "Form field label for account balance"
+  },
+  "includeInNetWorthToggle": "Include in Net Worth",
+  "@includeInNetWorthToggle": {
+    "description": "Switch label for includeInNetWorth"
+  },
+  "operationModeLabel": "Operation type",
+  "@operationModeLabel": {
+    "description": "Selector label for operation mode"
+  },
+  "amountLabel": "Amount",
+  "@amountLabel": {
+    "description": "Form field label for monetary amount"
+  },
+  "newBalanceLabel": "Actual new balance",
+  "@newBalanceLabel": {
+    "description": "Form field label for target balance in balance adjustment"
+  },
+  "deltaPreviewLabel": "Adjustment delta",
+  "@deltaPreviewLabel": {
+    "description": "Preview label showing computed balance delta"
+  },
+  "categoryLabel": "Category",
+  "@categoryLabel": {
+    "description": "Form field label for transaction category"
+  },
+  "noteLabel": "Note",
+  "@noteLabel": {
+    "description": "Form field label for transaction note"
+  },
+  "sourceAccountLabel": "Source account",
+  "@sourceAccountLabel": {
+    "description": "Dropdown label for transfer source account"
+  },
+  "destinationAccountLabel": "Destination account",
+  "@destinationAccountLabel": {
+    "description": "Dropdown label for transfer destination account"
+  },
+  "debitAmountLabel": "Debit amount",
+  "@debitAmountLabel": {
+    "description": "Input label for transfer debit amount"
+  },
+  "creditAmountLabel": "Credit amount",
+  "@creditAmountLabel": {
+    "description": "Input label for transfer credit amount"
+  },
+  "effectiveExchangeRateLabel": "Effective exchange rate",
+  "@effectiveExchangeRateLabel": {
+    "description": "Label inside the effective exchange rate pill"
+  },
+  "optionalFeeLabel": "Fee (optional)",
+  "@optionalFeeLabel": {
+    "description": "Input label for optional transfer fee"
+  },
+  "multicurrencyTransferTitle": "Multicurrency Transfer",
+  "@multicurrencyTransferTitle": {
+    "description": "Title of the multicurrency transfer modal"
+  },
+  "multicurrencyTransferSubtitle": "Move funds between accounts in different currencies.",
+  "@multicurrencyTransferSubtitle": {
+    "description": "Subtitle of the multicurrency transfer modal"
+  },
+  "validationRequiredField": "This field is required",
+  "@validationRequiredField": {
+    "description": "Validation message when a required text input is empty"
+  },
+  "validationInvalidNumber": "Enter a valid number",
+  "@validationInvalidNumber": {
+    "description": "Validation message when numeric input cannot be parsed"
+  },
+  "validationPositiveAmount": "Amount must be greater than zero",
+  "@validationPositiveAmount": {
+    "description": "Validation message when amount must be strictly positive"
+  },
+  "validationNonNegativeFee": "Fee cannot be negative",
+  "@validationNonNegativeFee": {
+    "description": "Validation message when fee is negative"
+  },
+  "validationDifferentAccounts": "Source and destination accounts must be different",
+  "@validationDifferentAccounts": {
+    "description": "Validation message when source and destination accounts match"
+  },
+  "validationSameAdjustment": "New balance matches current balance",
+  "@validationSameAdjustment": {
+    "description": "Validation message when adjusted balance equals current balance"
   }
 }

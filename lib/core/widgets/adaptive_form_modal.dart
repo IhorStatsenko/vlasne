@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,10 +89,15 @@ Future<T?> showAdaptiveFormModal<T>({
     isScrollControlled: true,
     useSafeArea: true,
     builder: (BuildContext sheetContext) {
-      return Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+      final bottomInset = math.max(
+        MediaQuery.viewInsetsOf(sheetContext).bottom,
+        math.max(
+          MediaQuery.viewPaddingOf(sheetContext).bottom,
+          MediaQuery.paddingOf(sheetContext).bottom,
         ),
+      );
+      return Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
         child: buildContent(sheetContext),
       );
     },

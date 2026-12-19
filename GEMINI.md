@@ -38,10 +38,10 @@ Reference module specifications in `docs/modules/`, technical overview in `docs/
 - **Codegen Files:** Never read or manually edit generated `*.g.dart` or `*.freezed.dart` files. Run `dart run build_runner build --delete-conflicting-outputs` only when models or Drift tables change.
 
 ## UI & Layout Conventions
-- **Web Responsiveness:** Wrap main page content in `Center` + `ConstrainedBox(maxWidth: 1200)` so the layout stays well-proportioned on desktop screens. On wide screens (`width >= 840`), arrange paired dashboard summary blocks (e.g., Upcoming Cash Flow `AC-6.1.4` and Recent Operations `AC-6.1.5`) side-by-side in 2 columns, stacking vertically on narrow/mobile screens.
+- **Web Responsiveness:** Keep `CustomScrollView` full-width so mouse-wheel scrolling works across side gutters and the scrollbar stays flush at the window edge, while centering inner slivers at `maxWidth: 1200` via `VlasneCenteredSliver`. Wrap `NavigationRail` in `LayoutBuilder` -> `SingleChildScrollView` -> `ConstrainedBox` -> `IntrinsicHeight` so it scrolls safely in mobile landscape without overflow. On wide screens (`width >= 840`), arrange paired dashboard summary blocks (e.g., Upcoming Cash Flow `AC-6.1.4` and Recent Operations `AC-6.1.5`) side-by-side in 2 columns, stacking vertically on narrow/mobile screens.
 - **Modals & Forms (Web vs. Mobile):**
   - On **Web** (`kIsWeb`), present entry forms in a centered `showDialog` (`Dialog` with `ConstrainedBox(maxWidth: 480)`) instead of a bottom sheet.
-  - On **Android/iOS**, use `showModalBottomSheet(isScrollControlled: true)` with `MediaQuery.viewInsetsOf(context).bottom` padding so the software keyboard never overlaps inputs.
+  - On **Android/iOS**, use `showModalBottomSheet(isScrollControlled: true)` with `max(viewInsets.bottom, max(viewPadding.bottom, padding.bottom))` bottom padding so buttons and inputs stay above both the software keyboard and the system navigation bar.
   - Wrap modal forms in `FocusScope` + `FocusTraversalGroup` so `Tab` / `Shift+Tab` traversal stays isolated inside the modal.
 - **Scroll & Overflow Safety:** For screens combining header cards with a dynamic list, use `CustomScrollView` (`SliverToBoxAdapter` + `SliverList.builder`) instead of `Column` + `Expanded(ListView.builder)` to prevent `RenderFlex overflowed` errors in landscape orientation on mobile.
 - **Safe Area:** Use `SafeArea` inside `Scaffold` so content does not overlap system status bars or camera cutouts.
@@ -50,3 +50,4 @@ Reference module specifications in `docs/modules/`, technical overview in `docs/
 - **NEVER run** `flutter run`, `flutter build apk`, `flutter build web`, or any long-running Android/Gradle/Web builds inside the agent terminal (this causes model unavailable / 1m30s polling timeouts). The user runs builds manually in their own terminal.
 - **Verification:** After making code changes, run **only** `flutter analyze` (and `flutter test` when tests exist) to verify compilation and lint rules.
 - **Dependencies:** Do not modify `pubspec.yaml` or add new packages without explicit user confirmation.
+- **Copyable Output:** Always output shell commands, terminal URLs, and other copy-pasteable strings inside fenced code blocks using plain text URLs (never wrap URLs inside commands as Markdown links).

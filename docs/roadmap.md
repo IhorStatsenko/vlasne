@@ -26,10 +26,16 @@
   * Налаштовано всі 12 таблиць Drift з індексами, `PRAGMA foreign_keys = ON`, `AppDatabase` (Mobile + Web Wasm) та Riverpod-провайдери (`appDatabaseProvider`, `userSettingsProvider`).
   * Верифіковано через `build_runner`, `flutter analyze` і `flutter test` (18/18 тестів).
 
-##### Блок 02: Візуалізація та UI-шар (Stitch MCP)
-* [x] **Модуль 02_01: Дизайн-система та токени**
-  * Світла/темна тема Material 3, адаптивність Web (`maxWidth: 1200`) / Mobile (`CustomScrollView`).
-* [ ] **Модуль 02_02: Екрани Дашборду, Рахунків та Переказів**
+###### Блок 02: UI-шар та дизайн-система
+* [x] **Модуль 02_01: Дизайн-система, токени та спільні адаптивні віджети**
+  * Світла/темна тема Material 3 (`VlasneColors`, `VlasneSpacing`, `VlasneRadii`, `VlasneBreakpoints`, `VlasneTypography`), `MoneyAmountText` (`tabularFigures`), `SyncStatusBanner`, `AdaptiveTwoColumnRow`, `showAdaptiveFormModal`, `VlasneScaffold`.
+* [x] **Модуль 02_02: UI Дашборда, Рахунків, Операцій та мультивалютних переказів**
+  * Реалізовано за візуальними референсами Stitch (`vlasne_design_system.md`, `01_net_worth_dashboard_desktop.html`–`04_multicurrency_transfer_modal.html`): плаваючий мобільний pill-бар навігації з окремою круглою кнопкою `+`, 5 вкладок у `HomeShell` із `PopScope`, адаптивний `DashboardScreen` (на мобільному `Currency Rates` у самому низу), `AccountsScreen`, `AccountDetailsScreen` та модальні форми створення/редагування рахунку, операцій/коригування балансу й мультивалютних переказів через `Decimal`.
+  * Виконано QA-фікси для Web і Android: повноширинний `CustomScrollView` із `VlasneCenteredSliver` (`maxWidth: 1200`), скролований `NavigationRail` для landscape, відступ `max(viewInsets.bottom, max(viewPadding.bottom, padding.bottom))` у `showModalBottomSheet`, адаптивні поля переказу та підтримка системної кнопки «Назад».
+  * Верифіковано: `flutter analyze` (без зауважень), `flutter test` (35/35 тестів пройдено), ручне QA на Web та Android пройдено.
+* [ ] **QA UX follow-ups (наступні модулі `02_04` / `04_02` / `06_01`):**
+  * «Найближчий грошовий потік»: натискання на елемент має відкривати модальне вікно підтвердження/коригування з вибором рахунку списання/зарахування, фактичної суми та дати (US-5.3 / AC-5.3.2).
+  * «Останні операції»: натискання на елемент має відкривати модальне вікно редагування транзакції (AC-1.3.4); натискання «Усі» має відкривати повний екран/модал транзакцій із фільтром за періодом (AC-6.1.5).
 * [ ] **Модуль 02_03: Екрани Депозитів, Кредитів, ОВДП та Інвестицій**
 * [ ] **Модуль 02_04: Екрани Планувальника Cash Flow та Налаштувань**
 

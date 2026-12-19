@@ -17,14 +17,25 @@ abstract final class AppTheme {
     );
     final colorScheme = baseScheme.copyWith(
       primary: seedColor,
-      primaryContainer: const Color(0xFFD6EEF2),
-      onPrimaryContainer: const Color(0xFF072933),
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: const Color(0xFFD8EEF4),
+      onPrimaryContainer: const Color(0xFF001F28),
+      secondary: const Color(0xFF4E6168),
+      onSecondary: const Color(0xFFFFFFFF),
+      secondaryContainer: const Color(0xFFE2ECF0),
+      onSecondaryContainer: const Color(0xFF21333A),
+      error: const Color(0xFFB3282B),
+      onError: const Color(0xFFFFFFFF),
+      errorContainer: const Color(0xFFFFDAD7),
+      onErrorContainer: const Color(0xFF7A0D12),
       surface: const Color(0xFFF6F8FA),
+      onSurface: const Color(0xFF0B1C30),
+      onSurfaceVariant: const Color(0xFF4A5562),
       surfaceContainerLowest: const Color(0xFFFFFFFF),
-      surfaceContainerLow: const Color(0xFFFFFFFF),
-      surfaceContainer: const Color(0xFFF1F5F9),
-      surfaceContainerHigh: const Color(0xFFE8EEF3),
-      outline: const Color(0xFFCBD5E1),
+      surfaceContainerLow: const Color(0xFFF0F4F8),
+      surfaceContainer: const Color(0xFFE8EEF4),
+      surfaceContainerHigh: const Color(0xFFDFE7EF),
+      outline: const Color(0xFF6E7781),
       outlineVariant: colors.cardBorder,
     );
 
@@ -32,7 +43,7 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       vlasneColors: colors,
       cardColor: const Color(0xFFFFFFFF),
-      inputFillColor: const Color(0xFFF8FAFC),
+      inputFillColor: const Color(0xFFF6F8FA),
     );
   }
 
@@ -44,24 +55,34 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
     );
     final colorScheme = baseScheme.copyWith(
-      primary: const Color(0xFF5FD3E3),
-      onPrimary: const Color(0xFF04262E),
-      primaryContainer: const Color(0xFF0B3A47),
-      onPrimaryContainer: const Color(0xFFC5F2FA),
-      surface: const Color(0xFF0D1317),
-      surfaceContainerLowest: const Color(0xFF090E11),
-      surfaceContainerLow: const Color(0xFF141C22),
-      surfaceContainer: const Color(0xFF182229),
-      surfaceContainerHigh: const Color(0xFF202C35),
-      outline: const Color(0xFF33444F),
+      primary: const Color(0xFF4DB6AC),
+      onPrimary: const Color(0xFF002B27),
+      primaryContainer: const Color(0xFF0F4C5C),
+      onPrimaryContainer: const Color(0xFFB2DFDB),
+      secondary: const Color(0xFF8B949E),
+      onSecondary: const Color(0xFF0D1117),
+      secondaryContainer: const Color(0xFF21262D),
+      onSecondaryContainer: const Color(0xFFC9D1D9),
+      error: const Color(0xFFF87171),
+      onError: const Color(0xFF450A0A),
+      errorContainer: const Color(0xFF3D181A),
+      onErrorContainer: const Color(0xFFFFDAD7),
+      surface: const Color(0xFF0D1117),
+      onSurface: const Color(0xFFE6EDF3),
+      onSurfaceVariant: const Color(0xFF8B949E),
+      surfaceContainerLowest: const Color(0xFF161B22),
+      surfaceContainerLow: const Color(0xFF161B22),
+      surfaceContainer: const Color(0xFF1C2128),
+      surfaceContainerHigh: const Color(0xFF22272E),
+      outline: const Color(0xFF6E7681),
       outlineVariant: colors.cardBorder,
     );
 
     return _buildTheme(
       colorScheme: colorScheme,
       vlasneColors: colors,
-      cardColor: const Color(0xFF141C22),
-      inputFillColor: const Color(0xFF182229),
+      cardColor: const Color(0xFF161B22),
+      inputFillColor: const Color(0xFF0D1117),
     );
   }
 

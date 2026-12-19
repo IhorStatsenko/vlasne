@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/providers/user_settings_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
+import 'features/home/presentation/home_shell.dart';
 import 'l10n/app_localizations.dart';
 
 /// Root widget of the Vlasne application.
@@ -29,7 +30,7 @@ class VlasneApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: _resolveLocale,
-      home: const _DashboardPlaceholderScreen(),
+      home: const HomeShell(),
     );
   }
 
@@ -41,37 +42,5 @@ class VlasneApp extends ConsumerWidget {
       return const Locale('uk');
     }
     return const Locale('en');
-  }
-}
-
-/// Temporary placeholder screen displayed until the Dashboard module is built.
-class _DashboardPlaceholderScreen extends StatelessWidget {
-  const _DashboardPlaceholderScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                l10n.dashboardTitle,
-                style: textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

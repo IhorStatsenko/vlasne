@@ -53,32 +53,32 @@ class VlasneColors extends ThemeExtension<VlasneColors> {
 
   /// High-contrast Light palette aligned with the Stitch UI reference.
   static const VlasneColors light = VlasneColors(
-    income: Color(0xFF0A7B4F),
-    incomeContainer: Color(0xFFD8F3E5),
-    expense: Color(0xFFC62828),
-    expenseContainer: Color(0xFFFDE2E2),
-    transfer: Color(0xFF0369A1),
-    transferContainer: Color(0xFFE0F2FE),
-    pending: Color(0xFF9A5B00),
-    pendingContainer: Color(0xFFFEF3C7),
-    offlineBanner: Color(0xFFFEF3C7),
-    onOfflineBanner: Color(0xFF78350F),
-    cardBorder: Color(0xFFE2E8F0),
+    income: Color(0xFF006C4E),
+    incomeContainer: Color(0xFFD3F7E6),
+    expense: Color(0xFFB3282B),
+    expenseContainer: Color(0xFFFFDAD7),
+    transfer: Color(0xFF006398),
+    transferContainer: Color(0xFFD5E9FF),
+    pending: Color(0xFF8D4F00),
+    pendingContainer: Color(0xFFFFF1D6),
+    offlineBanner: Color(0xFFFFF1D6),
+    onOfflineBanner: Color(0xFF3B1E00),
+    cardBorder: Color(0xFFD0D7DE),
   );
 
   /// High-contrast Dark palette aligned with the Stitch UI reference.
   static const VlasneColors dark = VlasneColors(
-    income: Color(0xFF34D399),
-    incomeContainer: Color(0xFF0E3828),
+    income: Color(0xFF69DBAE),
+    incomeContainer: Color(0xFF0E3629),
     expense: Color(0xFFF87171),
-    expenseContainer: Color(0xFF44191D),
-    transfer: Color(0xFF38BDF8),
-    transferContainer: Color(0xFF0C2E44),
+    expenseContainer: Color(0xFF3D181A),
+    transfer: Color(0xFF7CC4FA),
+    transferContainer: Color(0xFF0F2E47),
     pending: Color(0xFFFBBF24),
-    pendingContainer: Color(0xFF3B2809),
-    offlineBanner: Color(0xFF3B2809),
+    pendingContainer: Color(0xFF33240B),
+    offlineBanner: Color(0xFF33240B),
     onOfflineBanner: Color(0xFFFDE68A),
-    cardBorder: Color(0xFF24323B),
+    cardBorder: Color(0xFF30363D),
   );
 
   @override

@@ -128,10 +128,10 @@ void main() {
       VlasneNavDestination(icon: Icon(Icons.account_balance), label: 'Accounts'),
     ];
 
-    testWidgets('renders NavigationRail at width 1000 and constrains content to 1200', (
+    testWidgets('renders NavigationRail at width 1600, full-width CustomScrollView, and 1200px centered content', (
       WidgetTester tester,
     ) async {
-      tester.view.physicalSize = const Size(1400, 800);
+      tester.view.physicalSize = const Size(1600, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -139,7 +139,7 @@ void main() {
       await tester.pumpWidget(
         _wrapWithApp(
           child: MediaQuery(
-            data: const MediaQueryData(size: Size(1000, 800)),
+            data: const MediaQueryData(size: Size(1600, 900)),
             child: VlasneScaffold(
               destinations: destinations,
               selectedIndex: 0,
@@ -157,33 +157,77 @@ void main() {
       expect(find.byType(NavigationRail), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
 
-      final constrainedBox = tester.widget<ConstrainedBox>(
-        find.ancestor(
-          of: find.byType(CustomScrollView),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is ConstrainedBox &&
-                w.constraints.maxWidth == VlasneBreakpoints.maxContentWidth,
-          ),
-        ),
-      );
-      expect(
-        constrainedBox.constraints.maxWidth,
-        equals(VlasneBreakpoints.maxContentWidth),
-      );
+      final railWidth = tester.getSize(find.byType(NavigationRail)).width;
+      final scrollWidth = tester.getSize(find.byType(CustomScrollView)).width;
+      final contentWidth = tester.getSize(find.byKey(const Key('content'))).width;
+
+      // CustomScrollView spans the full remaining viewport width (1600 - rail - 1px divider).
+      expect(scrollWidth, equals(1600 - railWidth - 1));
+      expect(scrollWidth, greaterThan(VlasneBreakpoints.maxContentWidth));
+      // Inner content stays constrained to maxWidth: 1200.
+      expect(contentWidth, equals(VlasneBreakpoints.maxContentWidth));
     });
 
-    testWidgets('renders NavigationBar at width 390', (
+    testWidgets('renders scrollable NavigationRail without overflow at 840x360 landscape', (
       WidgetTester tester,
     ) async {
+      tester.view.physicalSize = const Size(840, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const fiveDestinations = <VlasneNavDestination>[
+        VlasneNavDestination(icon: Icon(Icons.dashboard), label: 'Dashboard'),
+        VlasneNavDestination(icon: Icon(Icons.account_balance), label: 'Accounts'),
+        VlasneNavDestination(icon: Icon(Icons.event_repeat), label: 'Planner'),
+        VlasneNavDestination(icon: Icon(Icons.candlestick_chart), label: 'Assets'),
+        VlasneNavDestination(icon: Icon(Icons.settings), label: 'Settings'),
+      ];
+
       await tester.pumpWidget(
         _wrapWithApp(
           child: MediaQuery(
-            data: const MediaQueryData(size: Size(390, 844)),
+            data: const MediaQueryData(size: Size(840, 360)),
+            child: VlasneScaffold(
+              destinations: fiveDestinations,
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+              railLeading: const SizedBox(height: 40, width: 40),
+              railTrailing: IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.contrast),
+              ),
+              slivers: const <Widget>[
+                SliverToBoxAdapter(child: SizedBox(height: 100)),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders floating pill nav bar, quick action button, and bottom scroll padding at width 390', (
+      WidgetTester tester,
+    ) async {
+      var quickActionTapped = false;
+
+      await tester.pumpWidget(
+        _wrapWithApp(
+          child: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(bottom: 24),
+            ),
             child: VlasneScaffold(
               destinations: destinations,
               selectedIndex: 1,
               onDestinationSelected: (_) {},
+              onQuickAction: () => quickActionTapped = true,
+              quickActionTooltip: 'Quick Action',
               slivers: const <Widget>[
                 SliverToBoxAdapter(child: SizedBox(height: 100)),
               ],
@@ -192,8 +236,34 @@ void main() {
         ),
       );
 
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('vlasne_floating_nav_bar')),
+        findsOneWidget,
+      );
+      final quickActionFinder = find.byKey(
+        const ValueKey<String>('vlasne_quick_action_button'),
+      );
+      expect(quickActionFinder, findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
       expect(find.byType(NavigationRail), findsNothing);
+
+      final fabSize = tester.getSize(quickActionFinder);
+      expect(fabSize.width, equals(56));
+      expect(fabSize.height, equals(56));
+
+      final bottomPaddingFinder = find.byWidgetPredicate(
+        (Widget w) =>
+            w is SliverPadding &&
+            w.padding ==
+                const EdgeInsets.only(
+                  bottom: VlasneScaffold.mobileBottomScrollReserve + 24,
+                ),
+      );
+      expect(bottomPaddingFinder, findsOneWidget);
+
+      await tester.tap(quickActionFinder);
+      await tester.pump();
+      expect(quickActionTapped, isTrue);
     });
   });
 
@@ -341,6 +411,56 @@ void main() {
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
       expect(find.text('Add Account'), findsNothing);
+    });
+
+    testWidgets('clears simulated bottom system navigation viewPadding when viewInsets is zero', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      addTearDown(tester.view.resetViewInsets);
+
+      await tester.pumpWidget(
+        _wrapWithApp(
+          child: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) {
+                return FilledButton(
+                  onPressed: () {
+                    showAdaptiveFormModal<void>(
+                      context: context,
+                      title: 'Transfer',
+                      builder: (_) => Align(
+                        alignment: Alignment.centerRight,
+                        child: FilledButton(
+                          key: const Key('modal_save_btn'),
+                          onPressed: () {},
+                          child: const Text('Save'),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Open'),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final saveRect = tester.getRect(find.byKey(const Key('modal_save_btn')));
+      // Save button bottom must sit above the 48dp system navigation bar.
+      expect(saveRect.bottom, lessThanOrEqualTo(844 - 48));
     });
   });
 }

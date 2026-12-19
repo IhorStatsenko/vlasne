@@ -58,4 +58,297 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get themeDark => 'Темна';
+
+  @override
+  String get quickActionTitle => 'Швидка дія';
+
+  @override
+  String get addOperationAction => 'Додати операцію';
+
+  @override
+  String get transferAction => 'Переказ';
+
+  @override
+  String get addAccountAction => 'Додати рахунок';
+
+  @override
+  String get viewAllAction => 'Усі';
+
+  @override
+  String get refreshAction => 'Оновити';
+
+  @override
+  String get toggleThemeTooltip => 'Змінити тему';
+
+  @override
+  String get comingSoonPlaceholder =>
+      'Цей розділ з’явиться у наступних модулях.';
+
+  @override
+  String get netWorthTitle => 'Власний капітал';
+
+  @override
+  String get netWorthSubtitle =>
+      'Консолідований капітал і грошовий потік у UAH, USD та EUR.';
+
+  @override
+  String netWorthFilterIndicator(int included, int total) {
+    return 'Фільтр: $included з $total активів включено';
+  }
+
+  @override
+  String netWorthAllIncluded(int total) {
+    return 'Включено: $total з $total активів';
+  }
+
+  @override
+  String get filterAssetsAction => 'Фільтр активів';
+
+  @override
+  String get filterAssetsModalTitle => 'Склад чистого капіталу';
+
+  @override
+  String get filterAssetsModalHint =>
+      'Оберіть категорії, які враховуються у загальному капіталі.';
+
+  @override
+  String get capitalStructureTitle => 'Структура капіталу';
+
+  @override
+  String categoriesCountLabel(int count) {
+    return '$count категорій';
+  }
+
+  @override
+  String get categoryLiquidAccounts => 'Ліквідні рахунки';
+
+  @override
+  String get categoryDeposits => 'Депозити';
+
+  @override
+  String get categoryOvdp => 'ОВДП';
+
+  @override
+  String get categoryStocks => 'Акції та ETF';
+
+  @override
+  String get categoryCrypto => 'Криптовалюта';
+
+  @override
+  String get categoryLoans => 'Кредити';
+
+  @override
+  String get upcomingCashFlowTitle => 'Найближчий грошовий потік';
+
+  @override
+  String get pendingConfirmationBadge => 'Очікує підтвердження';
+
+  @override
+  String get plannedStatusBadge => 'Заплановано';
+
+  @override
+  String get confirmAction => 'Підтвердити';
+
+  @override
+  String get recentOperationsTitle => 'Останні операції';
+
+  @override
+  String get currencyRatesTitle => 'Курси валют';
+
+  @override
+  String get fxSourceNbu => 'НБУ';
+
+  @override
+  String get fxSourceMonobank => 'Monobank';
+
+  @override
+  String get fxSourcePrivatbank => 'PrivatBank';
+
+  @override
+  String get fxOfficialLabel => 'Офіційний';
+
+  @override
+  String get fxBuySellLabel => 'Купівля / Продаж';
+
+  @override
+  String fxLastUpdated(String time) {
+    return 'Оновлено: $time';
+  }
+
+  @override
+  String get accountsTitle => 'Рахунки';
+
+  @override
+  String get accountsSubtitle =>
+      'Ліквідні залишки на картках, рахунках, у готівці та конвертах.';
+
+  @override
+  String get totalIncludedLabel => 'Разом у капіталі';
+
+  @override
+  String get accountTypeCash => 'Готівка';
+
+  @override
+  String get accountTypeCard => 'Картка';
+
+  @override
+  String get accountTypeBankAccount => 'Банківський рахунок';
+
+  @override
+  String get accountTypeEnvelope => 'Конверт';
+
+  @override
+  String get includeInNetWorthBadge => 'У капіталі';
+
+  @override
+  String get excludedFromNetWorthBadge => 'Виключено';
+
+  @override
+  String archivedAccountsHeader(int count) {
+    return 'Архівні рахунки ($count)';
+  }
+
+  @override
+  String get noActiveAccounts =>
+      'Немає активних рахунків. Додайте перший рахунок.';
+
+  @override
+  String get backToAccountsTooltip => 'Назад до рахунків';
+
+  @override
+  String get currentBalanceLabel => 'Поточний баланс';
+
+  @override
+  String get adjustBalanceAction => 'Коригувати баланс';
+
+  @override
+  String get editAccountAction => 'Редагувати рахунок';
+
+  @override
+  String get archiveAccountAction => 'Архівувати';
+
+  @override
+  String get unarchiveAccountAction => 'Розархівувати';
+
+  @override
+  String get archiveNonZeroWarningTitle =>
+      'Архівувати рахунок із ненульовим балансом?';
+
+  @override
+  String archiveNonZeroWarningBody(String name, String balance) {
+    return 'На рахунку «$name» залишок $balance. Архівування приховає його зі списку активних рахунків і виключить із поточного капіталу.';
+  }
+
+  @override
+  String get archiveConfirmAction => 'Архівувати';
+
+  @override
+  String get transactionsSectionTitle => 'Транзакції';
+
+  @override
+  String get noTransactionsYet => 'Операцій за цим рахунком ще немає.';
+
+  @override
+  String get txTypeIncome => 'Дохід';
+
+  @override
+  String get txTypeExpense => 'Витрата';
+
+  @override
+  String get txTypeBalanceAdjustment => 'Коригування балансу';
+
+  @override
+  String txTypeTransferTo(String account) {
+    return 'Переказ на $account';
+  }
+
+  @override
+  String txTypeTransferFrom(String account) {
+    return 'Переказ з $account';
+  }
+
+  @override
+  String get pairedTransferSubtitle => 'Парний переказ';
+
+  @override
+  String feeLabel(String amount) {
+    return 'Комісія: $amount';
+  }
+
+  @override
+  String get accountNameLabel => 'Назва рахунку';
+
+  @override
+  String get accountTypeLabel => 'Тип рахунку';
+
+  @override
+  String get currencyLabel => 'Валюта';
+
+  @override
+  String get initialBalanceLabel => 'Баланс';
+
+  @override
+  String get includeInNetWorthToggle => 'Враховувати в Net Worth';
+
+  @override
+  String get operationModeLabel => 'Тип операції';
+
+  @override
+  String get amountLabel => 'Сума';
+
+  @override
+  String get newBalanceLabel => 'Фактичний новий баланс';
+
+  @override
+  String get deltaPreviewLabel => 'Різниця коригування';
+
+  @override
+  String get categoryLabel => 'Категорія';
+
+  @override
+  String get noteLabel => 'Примітка';
+
+  @override
+  String get sourceAccountLabel => 'Рахунок списання';
+
+  @override
+  String get destinationAccountLabel => 'Рахунок зарахування';
+
+  @override
+  String get debitAmountLabel => 'Сума списання';
+
+  @override
+  String get creditAmountLabel => 'Сума зарахування';
+
+  @override
+  String get effectiveExchangeRateLabel => 'Ефективний курс';
+
+  @override
+  String get optionalFeeLabel => 'Комісія (необов’язково)';
+
+  @override
+  String get multicurrencyTransferTitle => 'Мультивалютний переказ';
+
+  @override
+  String get multicurrencyTransferSubtitle =>
+      'Переміщення коштів між рахунками з автоматичним розрахунком курсу.';
+
+  @override
+  String get validationRequiredField => 'Обов’язкове поле';
+
+  @override
+  String get validationInvalidNumber => 'Введіть коректне число';
+
+  @override
+  String get validationPositiveAmount => 'Сума має бути більшою за нуль';
+
+  @override
+  String get validationNonNegativeFee => 'Комісія не може бути від’ємною';
+
+  @override
+  String get validationDifferentAccounts =>
+      'Рахунки списання та зарахування мають відрізнятися';
+
+  @override
+  String get validationSameAdjustment => 'Новий баланс збігається з поточним';
 }
