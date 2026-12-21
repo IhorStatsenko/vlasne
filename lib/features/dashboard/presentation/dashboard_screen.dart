@@ -6,13 +6,14 @@ import '../../../core/models/enums.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_colors.dart';
 import '../../../core/theme/vlasne_typography.dart';
-import '../../../core/utils/decimal_utils.dart';
 import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth_drive/widgets/drive_debug_card.dart';
 import '../../cash_flow/domain/cash_flow_models.dart';
+import '../../fx_rates/providers/fx_rates_providers.dart';
+import '../../fx_rates/widgets/currency_rates_card.dart';
 import 'dashboard_state_provider.dart';
 
 /// Main Net Worth & Cash Flow dashboard screen (Module 02_02).
@@ -64,8 +65,16 @@ class DashboardScreen extends ConsumerWidget {
     final dashboard = ref.watch(dashboardStateProvider);
     final summary = ref.watch(dashboardSummaryProvider);
     final notifier = ref.read(dashboardStateProvider.notifier);
+    final fxNotifier = ref.read(fxRatesControllerProvider.notifier);
+    final fxConverter = ref.watch(fxConverterProvider);
+    final usdToUah = fxConverter?.usdToUah ?? dashboard.usdToUah;
+    final eurToUah = fxConverter?.eurToUah ?? dashboard.eurToUah;
     final isExpanded =
         MediaQuery.sizeOf(context).width >= VlasneBreakpoints.expanded;
+
+    Future<void> refreshRates() async {
+      await fxNotifier.refresh(force: true);
+    }
 
     final heroCard = _NetWorthHeroCard(
       key: const ValueKey<String>('dashboard_hero_card'),
@@ -82,19 +91,16 @@ class DashboardScreen extends ConsumerWidget {
       breakdown: summary.breakdown,
     );
 
-    final ratesCard = _CurrencyRatesCard(
-      key: const ValueKey<String>('dashboard_rates_card'),
-      dashboard: dashboard,
-      onSourceSelected: notifier.setFxSource,
-      onRefresh: notifier.refreshRates,
+    const ratesCard = CurrencyRatesCard(
+      key: ValueKey<String>('dashboard_rates_card'),
     );
 
     final upcomingCard = _UpcomingCashFlowCard(
       key: const ValueKey<String>('dashboard_upcoming_card'),
       events: dashboard.upcomingCashFlow,
       baseCurrency: dashboard.baseCurrency,
-      usdToUah: dashboard.usdToUah,
-      eurToUah: dashboard.eurToUah,
+      usdToUah: usdToUah,
+      eurToUah: eurToUah,
       onConfirm: notifier.confirmCashFlowEvent,
       onViewAll: () => onDestinationSelected(2),
     );
@@ -103,8 +109,8 @@ class DashboardScreen extends ConsumerWidget {
       key: const ValueKey<String>('dashboard_recent_card'),
       operations: summary.recentOperations,
       baseCurrency: dashboard.baseCurrency,
-      usdToUah: dashboard.usdToUah,
-      eurToUah: dashboard.eurToUah,
+      usdToUah: usdToUah,
+      eurToUah: eurToUah,
       onViewAll: () => onDestinationSelected(1),
     );
 
@@ -118,7 +124,7 @@ class DashboardScreen extends ConsumerWidget {
       banner: banner,
       railLeading: railLeading,
       railTrailing: railTrailing,
-      onRefresh: notifier.refreshRates,
+      onRefresh: refreshRates,
       slivers: <Widget>[
         SliverPadding(
           padding: EdgeInsets.all(
@@ -130,7 +136,7 @@ class DashboardScreen extends ConsumerWidget {
               children: <Widget>[
                 _DashboardHeader(
                   isExpanded: isExpanded,
-                  onRefresh: notifier.refreshRates,
+                  onRefresh: refreshRates,
                   onAddOperation: onAddOperation,
                 ),
                 SizedBox(
@@ -623,134 +629,6 @@ class _CapitalBreakdownTile extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CurrencyRatesCard extends StatelessWidget {
-  const _CurrencyRatesCard({
-    super.key,
-    required this.dashboard,
-    required this.onSourceSelected,
-    required this.onRefresh,
-  });
-
-  final DashboardState dashboard;
-  final ValueChanged<FxRateSource> onSourceSelected;
-  final Future<void> Function() onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colors = context.vlasneColors;
-    final quote = dashboard.activeQuote;
-    final hasBuySell =
-        quote.usdBuyRate != null &&
-        quote.usdSellRate != null &&
-        quote.eurBuyRate != null &&
-        quote.eurSellRate != null;
-
-    return VlasneSectionCard(
-      title: l10n.currencyRatesTitle,
-      trailing: IconButton(
-        tooltip: l10n.refreshAction,
-        onPressed: onRefresh,
-        icon: const Icon(Icons.refresh_rounded, size: 18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Wrap(
-            spacing: VlasneSpacing.xs,
-            runSpacing: VlasneSpacing.xs,
-            children: FxRateSource.values.map((FxRateSource source) {
-              final isSelected = source == dashboard.fxSource;
-              return ChoiceChip(
-                key: ValueKey<String>('fx_source_${source.wireValue}'),
-                label: Text(VlasneFormatters.fxSourceLabel(l10n, source)),
-                selected: isSelected,
-                onSelected: (_) => onSourceSelected(source),
-              );
-            }).toList(growable: false),
-          ),
-          const SizedBox(height: VlasneSpacing.md),
-          const Divider(),
-          const SizedBox(height: VlasneSpacing.md),
-          _FxRateRow(
-            pairLabel: 'USD / UAH',
-            subtitle: hasBuySell ? l10n.fxBuySellLabel : l10n.fxOfficialLabel,
-            value: hasBuySell
-                ? '${DecimalUtils.toFixedString(quote.usdBuyRate!)} / '
-                      '${DecimalUtils.toFixedString(quote.usdSellRate!)}'
-                : DecimalUtils.toFixedString(quote.usdRate),
-          ),
-          const SizedBox(height: VlasneSpacing.sm),
-          _FxRateRow(
-            pairLabel: 'EUR / UAH',
-            subtitle: hasBuySell ? l10n.fxBuySellLabel : l10n.fxOfficialLabel,
-            value: hasBuySell
-                ? '${DecimalUtils.toFixedString(quote.eurBuyRate!)} / '
-                      '${DecimalUtils.toFixedString(quote.eurSellRate!)}'
-                : DecimalUtils.toFixedString(quote.eurRate),
-          ),
-          const SizedBox(height: VlasneSpacing.md),
-          Text(
-            l10n.fxLastUpdated(
-              VlasneFormatters.formatTime(context, quote.updatedAt),
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.cardBorder == theme.colorScheme.outlineVariant
-                  ? theme.colorScheme.onSurfaceVariant
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FxRateRow extends StatelessWidget {
-  const _FxRateRow({
-    required this.pairLabel,
-    required this.subtitle,
-    required this.value,
-  });
-
-  final String pairLabel;
-  final String subtitle;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                pairLabel,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Text(
-          value,
-          style: VlasneTypography.amountMedium(context),
-        ),
-      ],
     );
   }
 }

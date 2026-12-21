@@ -7,6 +7,7 @@ import '../../../core/utils/fx_conversion_utils.dart';
 import '../../accounts/domain/account_models.dart';
 import '../../accounts/presentation/accounts_state_provider.dart';
 import '../../cash_flow/domain/cash_flow_models.dart';
+import '../../fx_rates/providers/fx_rates_providers.dart';
 
 /// Capital structure categories represented on the Net Worth dashboard.
 enum CapitalCategoryKey {
@@ -454,14 +455,15 @@ class DashboardSummary {
 final dashboardSummaryProvider = Provider<DashboardSummary>((ref) {
   final dashboard = ref.watch(dashboardStateProvider);
   final accountsState = ref.watch(accountsStateProvider);
+  final fxConverter = ref.watch(fxConverterProvider);
 
   final baseCode = dashboard.baseCurrency.code;
   final secondaryCode = FxConversionUtils.secondaryCurrencyFor(
     primaryCurrency: baseCode,
     baseCurrency: dashboard.baseCurrency,
   );
-  final usdToUah = dashboard.usdToUah;
-  final eurToUah = dashboard.eurToUah;
+  final usdToUah = fxConverter?.usdToUah ?? dashboard.usdToUah;
+  final eurToUah = fxConverter?.eurToUah ?? dashboard.eurToUah;
 
   final activeAccounts = accountsState.activeAccounts;
   var liquidUah = Decimal.zero;

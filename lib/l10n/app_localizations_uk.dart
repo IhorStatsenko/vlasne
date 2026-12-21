@@ -176,6 +176,21 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get fxCacheBadge => 'З кешу';
+
+  @override
+  String get fxFallbackBadge => 'З кешу (помилка оновлення)';
+
+  @override
+  String get fxErrorLoadFailed => 'Не вдалося завантажити курси валют.';
+
+  @override
+  String get fxRetryAction => 'Спробувати ще';
+
+  @override
+  String get fxLoadingRates => 'Завантаження курсів…';
+
+  @override
   String get accountsTitle => 'Рахунки';
 
   @override

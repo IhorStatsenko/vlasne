@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:decimal/decimal.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vlasne/core/database/app_database.dart';
 import 'package:vlasne/core/models/enums.dart';
@@ -12,9 +16,54 @@ import 'package:vlasne/core/widgets/widgets.dart';
 import 'package:vlasne/features/accounts/presentation/account_details_screen.dart';
 import 'package:vlasne/features/accounts/presentation/accounts_state_provider.dart';
 import 'package:vlasne/features/dashboard/presentation/dashboard_state_provider.dart';
+import 'package:vlasne/features/fx_rates/providers/fx_rates_providers.dart';
 import 'package:vlasne/features/home/presentation/home_shell.dart';
 import 'package:vlasne/features/sync/providers/sync_providers.dart';
 import 'package:vlasne/l10n/app_localizations.dart';
+
+http.Client _createMockFxClient() {
+  return MockClient((http.Request request) async {
+    final host = request.url.host;
+    if (host.contains('bank.gov.ua')) {
+      return http.Response(
+        jsonEncode([
+          {'cc': 'USD', 'rate': 41.50},
+          {'cc': 'EUR', 'rate': 44.85},
+        ]),
+        200,
+      );
+    }
+    if (host.contains('monobank.ua')) {
+      return http.Response(
+        jsonEncode([
+          {
+            'currencyCodeA': 840,
+            'currencyCodeB': 980,
+            'rateBuy': 41.40,
+            'rateSell': 41.90,
+          },
+          {
+            'currencyCodeA': 978,
+            'currencyCodeB': 980,
+            'rateBuy': 44.75,
+            'rateSell': 45.35,
+          },
+        ]),
+        200,
+      );
+    }
+    if (host.contains('privatbank.ua')) {
+      return http.Response(
+        jsonEncode([
+          {'ccy': 'USD', 'base_ccy': 'UAH', 'buy': '41.30', 'sale': '41.90'},
+          {'ccy': 'EUR', 'base_ccy': 'UAH', 'buy': '44.65', 'sale': '45.35'},
+        ]),
+        200,
+      );
+    }
+    return http.Response('Not found', 404);
+  });
+}
 
 ProviderContainer _createContainer() {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -22,6 +71,7 @@ ProviderContainer _createContainer() {
     overrides: [
       appDatabaseProvider.overrideWithValue(db),
       autoShowSyncAuthModalProvider.overrideWithValue(false),
+      fxHttpClientProvider.overrideWithValue(_createMockFxClient()),
     ],
   );
   addTearDown(() async {
@@ -109,7 +159,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey<String>('fx_source_monobank')));
         await tester.pumpAndSettle();
         expect(
-          container.read(dashboardStateProvider).fxSource,
+          container.read(activeFxSourceProvider),
           equals(FxRateSource.monobank),
         );
         expect(find.text('Buy / Sell'), findsNWidgets(2));

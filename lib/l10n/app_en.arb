@@ -227,6 +227,26 @@
       }
     }
   },
+  "fxCacheBadge": "Cached",
+  "@fxCacheBadge": {
+    "description": "Subtle badge shown when FX rates are served from fresh local cache"
+  },
+  "fxFallbackBadge": "Cached (refresh failed)",
+  "@fxFallbackBadge": {
+    "description": "Subtle badge shown when FX rates fell back to cached values after a fetch error"
+  },
+  "fxErrorLoadFailed": "Could not load exchange rates.",
+  "@fxErrorLoadFailed": {
+    "description": "Error message shown in the currency rates card when no cached or live quotes are available"
+  },
+  "fxRetryAction": "Retry",
+  "@fxRetryAction": {
+    "description": "Button label to retry fetching exchange rates"
+  },
+  "fxLoadingRates": "Loading rates…",
+  "@fxLoadingRates": {
+    "description": "Placeholder message displayed while initial FX rates are loading"
+  },
   "accountsTitle": "Accounts",
   "@accountsTitle": {
     "description": "Title of the Accounts screen"

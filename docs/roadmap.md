@@ -41,25 +41,21 @@
 ##### Блок 03: MVP v0.1 — Liquid Cash (перший робочий реліз)
 *Архітектурна зміна:* замість подальшого накопичення UI-моків, спершу запускаємо вертикальний «робочий скелет» (Walking Skeleton) для обігових коштів із реальною БД, курсами валют і синхронізацією в Google Drive.
 
-* [x] **Модуль 03_01: Google Sign-In + Drive appDataFolder клієнт**
-  * Реалізовано `GoogleAuthService` (`google_sign_in` v7, scope виключно `https://www.googleapis.com/auth/drive.appdata`), Web OAuth popup + fallback отримання `email`/`displayName` через `/drive/v3/about`, Android `authenticate()` + негайний `authorizeScopes(...)`.
-  * Реалізовано `GoogleDriveClient` для `appDataFolder/vlasne_backup_v1.json` (`find`, `read`, `create`, `update` з `If-Match`, fallback на `version`/`headRevisionId` для Web CORS, один автоматичний retry на `401`, обробка `412 Precondition Failed`).
-  * Верифіковано: `flutter analyze` (без зауважень), `flutter test` (44/44 тестів), ручне QA на Web та Android пройдено.
+* [x] **Модуль 03_01: Google Sign-In + Drive `appDataFolder` клієнт**
+  * Авторизація Google (Web OAuth popup + email через `/drive/v3/about` + Android `serverClientId` = Web Client ID), доступ виключно до `drive.appdata`, читання/запис `vlasne_backup_v1.json` із підтримкою `ETag` / fallback на `version`.
 * [x] **Модуль 03_02: Single-Device Sync Engine та ручний JSON-бекап**
-  * Додано `VlasneBackupEnvelope` (реекспорт із `lib/core/models/backup_models.dart`), `kCurrentBackupSchemaVersion = 1`, детермінований SHA-256 `ChecksumHelper`, чистий Dart-мігратор `JsonBackupMigrator` (захист від перезапису новішої `schemaVersion` -> `needsAppUpdate`).
-  * Реалізовано `DriftBackupService` з атомарним `importEnvelopeAtomic` усередині `db.transaction(...)` (без затирання локальних кеш-таблиць `fx_rates_cache`, `depo_securities_cache`, `market_quotes_cache`, `sync_metadata`).
-  * Реалізовано `SyncEngine` (локальний UUID v4 `deviceId`, `debounce` 1800ms, детекція `hijacked`, `offlineReadOnly` через `connectivity_plus`), а також кросплатформний ручний експорт/імпорт `.json` через `file_picker` v13.
-  * Спрощено UX конфлікту сесій до єдиної адаптивної модалки `SyncAuthModal` (Web `Dialog` / Mobile `showModalBottomSheet`) з однією кнопкою дії: «Увійти через Google» (`unauthenticated`) / «Підключитися та оновити дані» (`hijacked`, `reconnectAndPull()`). В `offlineReadOnly` модалка не показується.
-  * Виправлено QA-баг із застарілим `etag`/`version` у `sync_metadata` після `takeOverSession`/`pullFromDrive`.
-  * Верифіковано: `flutter gen-l10n`, `flutter analyze` (без зауважень), `flutter test` (77/77 тестів), ручне QA на Web та Android пройдено.
-  * *Заплановано на 04_02:* додати Welcome Screen для найпершого входу, коли в Google Drive ще немає `vlasne_backup_v1.json`.
-* [ ] **Модуль 04_01: Валюти та публічні API (через CORS-проксі)**
-  * Інтеграція НБУ, Monobank та ПриватБанк через `https://vlasne-cors-proxy.ihorstatsenko.workers.dev`, кешування в `fx_rates_cache`, примусове оновлення (кнопка на Web / Pull-to-Refresh + кнопка на Mobile).
+  * `VlasneBackupEnvelope` (SHA-256 `checksum`, `JsonBackupMigrator`, атомарний `DriftBackupService`), контроль `activeDeviceId` + `ETag`/`version`, детекція конфліктів (`hijacked`), Offline Read-Only режим, `SyncAuthModal` (`reconnectAndPull`), ручний експорт/імпорт `.json`.
+  * Верифікація: `flutter gen-l10n`, `flutter analyze` — чисто, `flutter test` — 77/77 passed, ручне QA на Web і Android пройдено.
+* [x] **Модуль 04_01: Валюти та публічні API (через CORS-проксі)**
+  * Реалізовано `lib/features/fx_rates/`: НБУ (`bank.gov.ua`), Monobank (`api.monobank.ua/bank/currency`), ПриватБанк (`api.privatbank.ua/p24api/pubinfo?exchange&coursid=5`).
+  * Маршрутизація на Web (`kIsWeb`) через `AppConfig.corsProxyBaseUrl` (`https://vlasne-cors-proxy.ihorstatsenko.workers.dev`), на Mobile — напряму.
+  * Кешування в `fx_rates_cache` (Drift, TTL 24 год) із fallback на кеш при офлайні/HTTP 429, точна `Decimal`-конвертація (`FxConverter`), інтеграція `CurrencyRatesCard` у `DashboardScreen` (ручне оновлення + Pull-to-Refresh на Mobile) та перерахунок `dashboardSummaryProvider`.
+  * Верифікація: `flutter gen-l10n`, `flutter analyze` — чисто, `flutter test` — 97/97 passed, ручне QA на Web і Android пройдено.
 * [ ] **Модуль 04_02: Реальний Drift + Riverpod для Рахунків, Операцій, Переказів і мінімальних Налаштувань**
-  * Заміна моків у вже готових екранах 02_02 на живі таблиці Drift (`accounts`, `transactions`, `user_settings`, `fx_rates_cache`).
-  * Підключення US-1.1–US-1.3 (уключно з парним редагуванням/видаленням `transferGroupId` і переглядом усіх транзакцій за період AC-6.1.5).
-  * Welcome Screen для найпершого завантаження, коли в Google Drive ще немає резервної копії.
+  * Заміна моків у вже готових екранах `02_02` на живі таблиці Drift (`accounts`, `transactions`, `user_settings`, `fx_rates_cache`).
+  * Підключення `US-1.1`–`US-1.3` (уключно з парним редагуванням/видаленням `transferGroupId` і переглядом усіх транзакцій за період `AC-6.1.5`).
   * Мінімальний екран **Налаштувань**: мова (UK/EN), основна валюта (UAH/USD/EUR), джерело курсу, Google Sign-In, статус синку, ручний експорт/імпорт `.json`.
+  * **Welcome Screen** при найпершому вході, коли в Google Drive ще немає файлу бекапу.
 
 ---
 

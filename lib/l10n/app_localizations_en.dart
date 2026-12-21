@@ -176,6 +176,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get fxCacheBadge => 'Cached';
+
+  @override
+  String get fxFallbackBadge => 'Cached (refresh failed)';
+
+  @override
+  String get fxErrorLoadFailed => 'Could not load exchange rates.';
+
+  @override
+  String get fxRetryAction => 'Retry';
+
+  @override
+  String get fxLoadingRates => 'Loading rates…';
+
+  @override
   String get accountsTitle => 'Accounts';
 
   @override

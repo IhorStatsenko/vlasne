@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:vlasne/app.dart';
@@ -9,7 +13,18 @@ import 'package:vlasne/core/models/enums.dart';
 import 'package:vlasne/core/models/user_settings_model.dart';
 import 'package:vlasne/core/providers/database_provider.dart';
 import 'package:vlasne/core/providers/user_settings_provider.dart';
+import 'package:vlasne/features/fx_rates/providers/fx_rates_providers.dart';
 import 'package:vlasne/features/sync/providers/sync_providers.dart';
+
+http.Client _mockFxClient() => MockClient((_) async {
+  return http.Response(
+    jsonEncode([
+      {'cc': 'USD', 'rate': 41.50},
+      {'cc': 'EUR', 'rate': 44.85},
+    ]),
+    200,
+  );
+});
 
 void main() {
   testWidgets('VlasneApp loads persisted Ukrainian locale and switches reactively to English', (
@@ -22,6 +37,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         autoShowSyncAuthModalProvider.overrideWithValue(false),
+        fxHttpClientProvider.overrideWithValue(_mockFxClient()),
       ],
     );
     addTearDown(container.dispose);
@@ -58,6 +74,7 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           autoShowSyncAuthModalProvider.overrideWithValue(false),
+          fxHttpClientProvider.overrideWithValue(_mockFxClient()),
           userSettingsProvider.overrideWithBuild(
             (ref, notifier) => const Stream<UserSettingsModel>.empty(),
           ),

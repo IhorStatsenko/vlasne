@@ -401,6 +401,36 @@ abstract class AppLocalizations {
   /// **'Updated: {time}'**
   String fxLastUpdated(String time);
 
+  /// Subtle badge shown when FX rates are served from fresh local cache
+  ///
+  /// In en, this message translates to:
+  /// **'Cached'**
+  String get fxCacheBadge;
+
+  /// Subtle badge shown when FX rates fell back to cached values after a fetch error
+  ///
+  /// In en, this message translates to:
+  /// **'Cached (refresh failed)'**
+  String get fxFallbackBadge;
+
+  /// Error message shown in the currency rates card when no cached or live quotes are available
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load exchange rates.'**
+  String get fxErrorLoadFailed;
+
+  /// Button label to retry fetching exchange rates
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get fxRetryAction;
+
+  /// Placeholder message displayed while initial FX rates are loading
+  ///
+  /// In en, this message translates to:
+  /// **'Loading rates…'**
+  String get fxLoadingRates;
+
   /// Title of the Accounts screen
   ///
   /// In en, this message translates to:
