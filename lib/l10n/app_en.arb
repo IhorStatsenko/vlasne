@@ -470,5 +470,264 @@
   "validationSameAdjustment": "New balance matches current balance",
   "@validationSameAdjustment": {
     "description": "Validation message when adjusted balance equals current balance"
+  },
+  "driveDebugTitle": "Google Drive Sync Test (03_01)",
+  "@driveDebugTitle": {
+    "description": "Title of the temporary Google Drive debug card on DashboardScreen"
+  },
+  "driveDebugSubtitle": "Temporary dev hook for appDataFolder",
+  "@driveDebugSubtitle": {
+    "description": "Subtitle of the temporary Google Drive debug card"
+  },
+  "driveAuthSignInAction": "Sign in with Google",
+  "@driveAuthSignInAction": {
+    "description": "Button label to sign in with Google and authorize Drive appDataFolder"
+  },
+  "driveAuthSignOutAction": "Sign out",
+  "@driveAuthSignOutAction": {
+    "description": "Button label to sign out from Google"
+  },
+  "driveStatusLabel": "Status",
+  "@driveStatusLabel": {
+    "description": "Label for current Google authentication status"
+  },
+  "driveStatusUnauthenticated": "Not signed in",
+  "@driveStatusUnauthenticated": {
+    "description": "Status text when the user is not signed in to Google"
+  },
+  "driveStatusLoading": "Authorizing...",
+  "@driveStatusLoading": {
+    "description": "Status text while Google sign-in or token refresh is in progress"
+  },
+  "driveStatusAuthenticated": "Authenticated",
+  "@driveStatusAuthenticated": {
+    "description": "Status text when Google Drive access is authorized"
+  },
+  "driveStatusError": "Auth error",
+  "@driveStatusError": {
+    "description": "Status text when Google authentication fails"
+  },
+  "driveAccountLabel": "Account",
+  "@driveAccountLabel": {
+    "description": "Label for the signed-in Google account email"
+  },
+  "driveAccountTokenOnly": "Connected (access token active)",
+  "@driveAccountTokenOnly": {
+    "description": "Fallback account text when only OAuth access token is active without profile email"
+  },
+  "driveAccountNone": "—",
+  "@driveAccountNone": {
+    "description": "Placeholder text when no Google account or metadata value is available"
+  },
+  "driveFindReadAction": "Find / Read File",
+  "@driveFindReadAction": {
+    "description": "Button label to find and read vlasne_backup_v1.json from Drive appDataFolder"
+  },
+  "driveWriteTestAction": "Write Test JSON",
+  "@driveWriteTestAction": {
+    "description": "Button label to create or update test JSON in Drive appDataFolder"
+  },
+  "driveFileIdLabel": "File ID",
+  "@driveFileIdLabel": {
+    "description": "Label for Google Drive fileId"
+  },
+  "driveEtagLabel": "ETag",
+  "@driveEtagLabel": {
+    "description": "Label for HTTP ETag header of the Drive file"
+  },
+  "driveLastActionLabel": "Last action",
+  "@driveLastActionLabel": {
+    "description": "Label for the latest Drive debug card action status"
+  },
+  "driveJsonPreviewLabel": "JSON preview",
+  "@driveJsonPreviewLabel": {
+    "description": "Label above the raw JSON preview from Google Drive"
+  },
+  "driveActionFileNotFound": "File vlasne_backup_v1.json not found in appDataFolder.",
+  "@driveActionFileNotFound": {
+    "description": "Status message when vlasne_backup_v1.json does not yet exist in appDataFolder"
+  },
+  "driveActionReadSuccess": "File read successfully.",
+  "@driveActionReadSuccess": {
+    "description": "Status message after reading vlasne_backup_v1.json"
+  },
+  "driveActionCreateSuccess": "Test JSON created in appDataFolder.",
+  "@driveActionCreateSuccess": {
+    "description": "Status message after creating vlasne_backup_v1.json"
+  },
+  "driveActionUpdateSuccess": "Test JSON updated with If-Match ETag.",
+  "@driveActionUpdateSuccess": {
+    "description": "Status message after updating vlasne_backup_v1.json with ETag"
+  },
+  "driveActionError": "Error: {message}",
+  "@driveActionError": {
+    "description": "Error message shown in the Drive debug card",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "driveWebClientIdMissingHint": "Pass GOOGLE_WEB_CLIENT_ID via --dart-define on Web.",
+  "@driveWebClientIdMissingHint": {
+    "description": "Hint displayed on Flutter Web when GOOGLE_WEB_CLIENT_ID is empty"
+  },
+  "syncSectionTitle": "Sync & Backup",
+  "@syncSectionTitle": {
+    "description": "Title of the sync and backup controls card on DashboardScreen"
+  },
+  "syncSectionSubtitle": "Google Drive (single active device) and manual JSON backup",
+  "@syncSectionSubtitle": {
+    "description": "Subtitle of the sync and backup controls card"
+  },
+  "syncStatusLabel": "Sync status",
+  "@syncStatusLabel": {
+    "description": "Label for current sync engine status"
+  },
+  "syncStatusIdle": "Idle",
+  "@syncStatusIdle": {
+    "description": "Sync status when idle"
+  },
+  "syncStatusSyncing": "Syncing...",
+  "@syncStatusSyncing": {
+    "description": "Sync status while syncing"
+  },
+  "syncStatusSynced": "Synced",
+  "@syncStatusSynced": {
+    "description": "Sync status when synced"
+  },
+  "syncStatusOfflineReadOnly": "Offline (read-only)",
+  "@syncStatusOfflineReadOnly": {
+    "description": "Sync status when offline in read-only mode"
+  },
+  "syncStatusHijacked": "Session on another device",
+  "@syncStatusHijacked": {
+    "description": "Sync status when another device owns the Drive session"
+  },
+  "syncStatusNeedsAppUpdate": "App update required",
+  "@syncStatusNeedsAppUpdate": {
+    "description": "Sync status when remote backup schema version is newer than supported"
+  },
+  "syncStatusError": "Sync error",
+  "@syncStatusError": {
+    "description": "Sync status when last sync failed"
+  },
+  "syncDeviceIdLabel": "Device ID",
+  "@syncDeviceIdLabel": {
+    "description": "Label for local installation device UUID"
+  },
+  "syncActiveDeviceIdLabel": "Active device",
+  "@syncActiveDeviceIdLabel": {
+    "description": "Label for remote active device UUID"
+  },
+  "syncLastSyncedLabel": "Last synced",
+  "@syncLastSyncedLabel": {
+    "description": "Label for last successful synchronization timestamp"
+  },
+  "syncNeverSynced": "Never synced",
+  "@syncNeverSynced": {
+    "description": "Displayed when no sync has succeeded yet"
+  },
+  "syncNowAction": "Sync now",
+  "@syncNowAction": {
+    "description": "Button label to trigger Drive sync"
+  },
+  "syncPullFromDriveAction": "Pull from Drive",
+  "@syncPullFromDriveAction": {
+    "description": "Button label to fetch remote snapshot and atomically replace local data"
+  },
+  "syncReconnectAndPullAction": "Reconnect & update data",
+  "@syncReconnectAndPullAction": {
+    "description": "Single primary action button to reconnect and pull latest snapshot from Google Drive"
+  },
+  "syncLoginModalTitle": "Sign in with Google",
+  "@syncLoginModalTitle": {
+    "description": "Title of the login modal shown when unauthenticated while online"
+  },
+  "syncLoginModalBody": "Sign in with Google to keep your data synced across devices via Google Drive. Offline read-only viewing remains available without internet.",
+  "@syncLoginModalBody": {
+    "description": "Body description inside the Google sign-in modal"
+  },
+  "syncHijackedModalTitle": "Signed in on another device",
+  "@syncHijackedModalTitle": {
+    "description": "Title of the modal shown when the active session is on another device"
+  },
+  "syncHijackedModalBody": "Your active session moved to another device. Reconnect and update your data from Google Drive to continue working here.",
+  "@syncHijackedModalBody": {
+    "description": "Body description inside the hijacked session re-login modal"
+  },
+  "syncContinueOfflineAction": "Later",
+  "@syncContinueOfflineAction": {
+    "description": "Tooltip or label to dismiss the unauthenticated sign-in prompt"
+  },
+  "syncNeedsAppUpdateBanner": "Remote backup was created by a newer app version (schema v{version}). Writing to Drive is blocked — please update the app.",
+  "@syncNeedsAppUpdateBanner": {
+    "description": "Banner shown when remote schemaVersion exceeds supported version",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNeedsAppUpdateBannerGeneric": "Remote backup was created by a newer app version. Writing to Drive is blocked — please update the app.",
+  "@syncNeedsAppUpdateBannerGeneric": {
+    "description": "Generic banner shown when remote schemaVersion exceeds supported version"
+  },
+  "syncManualExportAction": "Export JSON",
+  "@syncManualExportAction": {
+    "description": "Button label to export backup as local JSON file"
+  },
+  "syncManualImportAction": "Import JSON",
+  "@syncManualImportAction": {
+    "description": "Button label to import backup from local JSON file"
+  },
+  "syncExportSuccess": "Backup saved: {fileName}",
+  "@syncExportSuccess": {
+    "description": "Message shown after successful local JSON export",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "syncExportCancelled": "Export cancelled.",
+  "@syncExportCancelled": {
+    "description": "Message shown when user cancels JSON export"
+  },
+  "syncImportSuccess": "Imported {fileName} ({accounts} accounts, {transactions} transactions).",
+  "@syncImportSuccess": {
+    "description": "Message shown after successful local JSON import",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "accounts": {
+        "type": "int"
+      },
+      "transactions": {
+        "type": "int"
+      }
+    }
+  },
+  "syncImportCancelled": "Import cancelled.",
+  "@syncImportCancelled": {
+    "description": "Message shown when user cancels JSON import"
+  },
+  "syncImportNeedsAppUpdate": "Backup file uses newer schema v{version}. Update the app before importing.",
+  "@syncImportNeedsAppUpdate": {
+    "description": "Message shown when importing a JSON file with a newer schemaVersion",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "syncErrorChecksumMismatch": "SHA-256 checksum mismatch — backup file may be corrupted.",
+  "@syncErrorChecksumMismatch": {
+    "description": "Error message when backup SHA-256 checksum verification fails"
+  },
+  "syncErrorInvalidJson": "Invalid JSON backup file format.",
+  "@syncErrorInvalidJson": {
+    "description": "Error message when backup JSON cannot be parsed"
   }
 }

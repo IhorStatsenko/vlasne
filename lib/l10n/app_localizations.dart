@@ -724,6 +724,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New balance matches current balance'**
   String get validationSameAdjustment;
+
+  /// Title of the temporary Google Drive debug card on DashboardScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive Sync Test (03_01)'**
+  String get driveDebugTitle;
+
+  /// Subtitle of the temporary Google Drive debug card
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary dev hook for appDataFolder'**
+  String get driveDebugSubtitle;
+
+  /// Button label to sign in with Google and authorize Drive appDataFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get driveAuthSignInAction;
+
+  /// Button label to sign out from Google
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get driveAuthSignOutAction;
+
+  /// Label for current Google authentication status
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get driveStatusLabel;
+
+  /// Status text when the user is not signed in to Google
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get driveStatusUnauthenticated;
+
+  /// Status text while Google sign-in or token refresh is in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Authorizing...'**
+  String get driveStatusLoading;
+
+  /// Status text when Google Drive access is authorized
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticated'**
+  String get driveStatusAuthenticated;
+
+  /// Status text when Google authentication fails
+  ///
+  /// In en, this message translates to:
+  /// **'Auth error'**
+  String get driveStatusError;
+
+  /// Label for the signed-in Google account email
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get driveAccountLabel;
+
+  /// Fallback account text when only OAuth access token is active without profile email
+  ///
+  /// In en, this message translates to:
+  /// **'Connected (access token active)'**
+  String get driveAccountTokenOnly;
+
+  /// Placeholder text when no Google account or metadata value is available
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get driveAccountNone;
+
+  /// Button label to find and read vlasne_backup_v1.json from Drive appDataFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Find / Read File'**
+  String get driveFindReadAction;
+
+  /// Button label to create or update test JSON in Drive appDataFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Write Test JSON'**
+  String get driveWriteTestAction;
+
+  /// Label for Google Drive fileId
+  ///
+  /// In en, this message translates to:
+  /// **'File ID'**
+  String get driveFileIdLabel;
+
+  /// Label for HTTP ETag header of the Drive file
+  ///
+  /// In en, this message translates to:
+  /// **'ETag'**
+  String get driveEtagLabel;
+
+  /// Label for the latest Drive debug card action status
+  ///
+  /// In en, this message translates to:
+  /// **'Last action'**
+  String get driveLastActionLabel;
+
+  /// Label above the raw JSON preview from Google Drive
+  ///
+  /// In en, this message translates to:
+  /// **'JSON preview'**
+  String get driveJsonPreviewLabel;
+
+  /// Status message when vlasne_backup_v1.json does not yet exist in appDataFolder
+  ///
+  /// In en, this message translates to:
+  /// **'File vlasne_backup_v1.json not found in appDataFolder.'**
+  String get driveActionFileNotFound;
+
+  /// Status message after reading vlasne_backup_v1.json
+  ///
+  /// In en, this message translates to:
+  /// **'File read successfully.'**
+  String get driveActionReadSuccess;
+
+  /// Status message after creating vlasne_backup_v1.json
+  ///
+  /// In en, this message translates to:
+  /// **'Test JSON created in appDataFolder.'**
+  String get driveActionCreateSuccess;
+
+  /// Status message after updating vlasne_backup_v1.json with ETag
+  ///
+  /// In en, this message translates to:
+  /// **'Test JSON updated with If-Match ETag.'**
+  String get driveActionUpdateSuccess;
+
+  /// Error message shown in the Drive debug card
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {message}'**
+  String driveActionError(String message);
+
+  /// Hint displayed on Flutter Web when GOOGLE_WEB_CLIENT_ID is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Pass GOOGLE_WEB_CLIENT_ID via --dart-define on Web.'**
+  String get driveWebClientIdMissingHint;
+
+  /// Title of the sync and backup controls card on DashboardScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Sync & Backup'**
+  String get syncSectionTitle;
+
+  /// Subtitle of the sync and backup controls card
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive (single active device) and manual JSON backup'**
+  String get syncSectionSubtitle;
+
+  /// Label for current sync engine status
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
+  String get syncStatusLabel;
+
+  /// Sync status when idle
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get syncStatusIdle;
+
+  /// Sync status while syncing
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing...'**
+  String get syncStatusSyncing;
+
+  /// Sync status when synced
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncStatusSynced;
+
+  /// Sync status when offline in read-only mode
+  ///
+  /// In en, this message translates to:
+  /// **'Offline (read-only)'**
+  String get syncStatusOfflineReadOnly;
+
+  /// Sync status when another device owns the Drive session
+  ///
+  /// In en, this message translates to:
+  /// **'Session on another device'**
+  String get syncStatusHijacked;
+
+  /// Sync status when remote backup schema version is newer than supported
+  ///
+  /// In en, this message translates to:
+  /// **'App update required'**
+  String get syncStatusNeedsAppUpdate;
+
+  /// Sync status when last sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'Sync error'**
+  String get syncStatusError;
+
+  /// Label for local installation device UUID
+  ///
+  /// In en, this message translates to:
+  /// **'Device ID'**
+  String get syncDeviceIdLabel;
+
+  /// Label for remote active device UUID
+  ///
+  /// In en, this message translates to:
+  /// **'Active device'**
+  String get syncActiveDeviceIdLabel;
+
+  /// Label for last successful synchronization timestamp
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced'**
+  String get syncLastSyncedLabel;
+
+  /// Displayed when no sync has succeeded yet
+  ///
+  /// In en, this message translates to:
+  /// **'Never synced'**
+  String get syncNeverSynced;
+
+  /// Button label to trigger Drive sync
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowAction;
+
+  /// Button label to fetch remote snapshot and atomically replace local data
+  ///
+  /// In en, this message translates to:
+  /// **'Pull from Drive'**
+  String get syncPullFromDriveAction;
+
+  /// Single primary action button to reconnect and pull latest snapshot from Google Drive
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect & update data'**
+  String get syncReconnectAndPullAction;
+
+  /// Title of the login modal shown when unauthenticated while online
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get syncLoginModalTitle;
+
+  /// Body description inside the Google sign-in modal
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to keep your data synced across devices via Google Drive. Offline read-only viewing remains available without internet.'**
+  String get syncLoginModalBody;
+
+  /// Title of the modal shown when the active session is on another device
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in on another device'**
+  String get syncHijackedModalTitle;
+
+  /// Body description inside the hijacked session re-login modal
+  ///
+  /// In en, this message translates to:
+  /// **'Your active session moved to another device. Reconnect and update your data from Google Drive to continue working here.'**
+  String get syncHijackedModalBody;
+
+  /// Tooltip or label to dismiss the unauthenticated sign-in prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get syncContinueOfflineAction;
+
+  /// Banner shown when remote schemaVersion exceeds supported version
+  ///
+  /// In en, this message translates to:
+  /// **'Remote backup was created by a newer app version (schema v{version}). Writing to Drive is blocked — please update the app.'**
+  String syncNeedsAppUpdateBanner(int version);
+
+  /// Generic banner shown when remote schemaVersion exceeds supported version
+  ///
+  /// In en, this message translates to:
+  /// **'Remote backup was created by a newer app version. Writing to Drive is blocked — please update the app.'**
+  String get syncNeedsAppUpdateBannerGeneric;
+
+  /// Button label to export backup as local JSON file
+  ///
+  /// In en, this message translates to:
+  /// **'Export JSON'**
+  String get syncManualExportAction;
+
+  /// Button label to import backup from local JSON file
+  ///
+  /// In en, this message translates to:
+  /// **'Import JSON'**
+  String get syncManualImportAction;
+
+  /// Message shown after successful local JSON export
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved: {fileName}'**
+  String syncExportSuccess(String fileName);
+
+  /// Message shown when user cancels JSON export
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled.'**
+  String get syncExportCancelled;
+
+  /// Message shown after successful local JSON import
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {fileName} ({accounts} accounts, {transactions} transactions).'**
+  String syncImportSuccess(String fileName, int accounts, int transactions);
+
+  /// Message shown when user cancels JSON import
+  ///
+  /// In en, this message translates to:
+  /// **'Import cancelled.'**
+  String get syncImportCancelled;
+
+  /// Message shown when importing a JSON file with a newer schemaVersion
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file uses newer schema v{version}. Update the app before importing.'**
+  String syncImportNeedsAppUpdate(int version);
+
+  /// Error message when backup SHA-256 checksum verification fails
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 checksum mismatch — backup file may be corrupted.'**
+  String get syncErrorChecksumMismatch;
+
+  /// Error message when backup JSON cannot be parsed
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid JSON backup file format.'**
+  String get syncErrorInvalidJson;
 }
 
 class _AppLocalizationsDelegate

@@ -351,4 +351,195 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get validationSameAdjustment => 'Новий баланс збігається з поточним';
+
+  @override
+  String get driveDebugTitle => 'Тест Google Drive Sync (03_01)';
+
+  @override
+  String get driveDebugSubtitle =>
+      'Тимчасовий тестовий віджет для appDataFolder';
+
+  @override
+  String get driveAuthSignInAction => 'Увійти через Google';
+
+  @override
+  String get driveAuthSignOutAction => 'Вийти';
+
+  @override
+  String get driveStatusLabel => 'Статус';
+
+  @override
+  String get driveStatusUnauthenticated => 'Не авторизовано';
+
+  @override
+  String get driveStatusLoading => 'Авторизація...';
+
+  @override
+  String get driveStatusAuthenticated => 'Авторизовано';
+
+  @override
+  String get driveStatusError => 'Помилка авторизації';
+
+  @override
+  String get driveAccountLabel => 'Акаунт';
+
+  @override
+  String get driveAccountTokenOnly => 'Підключено (токен доступу активний)';
+
+  @override
+  String get driveAccountNone => '—';
+
+  @override
+  String get driveFindReadAction => 'Знайти / Прочитати файл';
+
+  @override
+  String get driveWriteTestAction => 'Записати тест JSON';
+
+  @override
+  String get driveFileIdLabel => 'File ID';
+
+  @override
+  String get driveEtagLabel => 'ETag';
+
+  @override
+  String get driveLastActionLabel => 'Остання дія';
+
+  @override
+  String get driveJsonPreviewLabel => 'Попередній перегляд JSON';
+
+  @override
+  String get driveActionFileNotFound =>
+      'Файл vlasne_backup_v1.json не знайдено в appDataFolder.';
+
+  @override
+  String get driveActionReadSuccess => 'Файл успішно прочитано.';
+
+  @override
+  String get driveActionCreateSuccess =>
+      'Тестовий JSON створено в appDataFolder.';
+
+  @override
+  String get driveActionUpdateSuccess =>
+      'Тестовий JSON оновлено з перевіркою If-Match ETag.';
+
+  @override
+  String driveActionError(String message) {
+    return 'Помилка: $message';
+  }
+
+  @override
+  String get driveWebClientIdMissingHint =>
+      'Передайте GOOGLE_WEB_CLIENT_ID через --dart-define для Web.';
+
+  @override
+  String get syncSectionTitle => 'Синхронізація та бекап';
+
+  @override
+  String get syncSectionSubtitle =>
+      'Google Drive (один активний пристрій) і ручний JSON-бекап';
+
+  @override
+  String get syncStatusLabel => 'Стан синхронізації';
+
+  @override
+  String get syncStatusIdle => 'Очікування';
+
+  @override
+  String get syncStatusSyncing => 'Синхронізація...';
+
+  @override
+  String get syncStatusSynced => 'Синхронізовано';
+
+  @override
+  String get syncStatusOfflineReadOnly => 'Офлайн (лише перегляд)';
+
+  @override
+  String get syncStatusHijacked => 'Сесія на іншому пристрої';
+
+  @override
+  String get syncStatusNeedsAppUpdate => 'Потрібне оновлення додатку';
+
+  @override
+  String get syncStatusError => 'Помилка синхронізації';
+
+  @override
+  String get syncDeviceIdLabel => 'ID пристрою';
+
+  @override
+  String get syncActiveDeviceIdLabel => 'Активний пристрій';
+
+  @override
+  String get syncLastSyncedLabel => 'Остання синхронізація';
+
+  @override
+  String get syncNeverSynced => 'Ще не синхронізовано';
+
+  @override
+  String get syncNowAction => 'Синхронізувати';
+
+  @override
+  String get syncPullFromDriveAction => 'Оновити з Drive';
+
+  @override
+  String get syncReconnectAndPullAction => 'Підключитися та оновити дані';
+
+  @override
+  String get syncLoginModalTitle => 'Увійдіть через Google';
+
+  @override
+  String get syncLoginModalBody =>
+      'Увійдіть через Google, щоб синхронізувати ваші дані між пристроями через Google Drive. Офлайн-перегляд залишиться доступним без інтернету.';
+
+  @override
+  String get syncHijackedModalTitle => 'Ви увійшли на іншому пристрої';
+
+  @override
+  String get syncHijackedModalBody =>
+      'Сесію перенесено на інший пристрій. Увійдіть знову та оновіть дані з Google Drive, щоб продовжити роботу тут.';
+
+  @override
+  String get syncContinueOfflineAction => 'Пізніше';
+
+  @override
+  String syncNeedsAppUpdateBanner(int version) {
+    return 'Резервна копія створена новішою версією додатку (схема v$version). Запис у Drive заблоковано — оновіть додаток.';
+  }
+
+  @override
+  String get syncNeedsAppUpdateBannerGeneric =>
+      'Резервна копія створена новішою версією додатку. Запис у Drive заблоковано — оновіть додаток.';
+
+  @override
+  String get syncManualExportAction => 'Експорт JSON';
+
+  @override
+  String get syncManualImportAction => 'Імпорт JSON';
+
+  @override
+  String syncExportSuccess(String fileName) {
+    return 'Бекап збережено: $fileName';
+  }
+
+  @override
+  String get syncExportCancelled => 'Експорт скасовано.';
+
+  @override
+  String syncImportSuccess(String fileName, int accounts, int transactions) {
+    return 'Імпортовано $fileName ($accounts рахунків, $transactions операцій).';
+  }
+
+  @override
+  String get syncImportCancelled => 'Імпорт скасовано.';
+
+  @override
+  String syncImportNeedsAppUpdate(int version) {
+    return 'Файл створено новішою схемою v$version. Оновіть додаток перед імпортом.';
+  }
+
+  @override
+  String get syncErrorChecksumMismatch =>
+      'Контрольна сума SHA-256 не збігається — файл пошкоджено.';
+
+  @override
+  String get syncErrorInvalidJson => 'Некоректний формат JSON-файлу.';
 }

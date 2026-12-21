@@ -9,6 +9,7 @@ import 'package:vlasne/core/models/enums.dart';
 import 'package:vlasne/core/models/user_settings_model.dart';
 import 'package:vlasne/core/providers/database_provider.dart';
 import 'package:vlasne/core/providers/user_settings_provider.dart';
+import 'package:vlasne/features/sync/providers/sync_providers.dart';
 
 void main() {
   testWidgets('VlasneApp loads persisted Ukrainian locale and switches reactively to English', (
@@ -18,7 +19,10 @@ void main() {
     addTearDown(db.close);
 
     final container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        autoShowSyncAuthModalProvider.overrideWithValue(false),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -46,9 +50,14 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          autoShowSyncAuthModalProvider.overrideWithValue(false),
           userSettingsProvider.overrideWithBuild(
             (ref, notifier) => const Stream<UserSettingsModel>.empty(),
           ),
@@ -56,7 +65,7 @@ void main() {
         child: const VlasneApp(),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Vlasne'), findsOneWidget);
     expect(find.text('Dashboard'), findsOneWidget);

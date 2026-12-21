@@ -6,4 +6,10 @@ abstract final class AppConfig {
     'CORS_PROXY_BASE_URL',
     defaultValue: '',
   );
+
+  /// OAuth 2.0 Web Client ID used for Google Sign-In on Flutter Web.
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '',
+  );
 }

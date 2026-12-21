@@ -1,8 +1,11 @@
 import 'package:decimal/decimal.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vlasne/core/database/app_database.dart';
 import 'package:vlasne/core/models/enums.dart';
+import 'package:vlasne/core/providers/database_provider.dart';
 import 'package:vlasne/core/theme/app_theme.dart';
 import 'package:vlasne/core/utils/decimal_utils.dart';
 import 'package:vlasne/core/widgets/widgets.dart';
@@ -10,7 +13,23 @@ import 'package:vlasne/features/accounts/presentation/account_details_screen.dar
 import 'package:vlasne/features/accounts/presentation/accounts_state_provider.dart';
 import 'package:vlasne/features/dashboard/presentation/dashboard_state_provider.dart';
 import 'package:vlasne/features/home/presentation/home_shell.dart';
+import 'package:vlasne/features/sync/providers/sync_providers.dart';
 import 'package:vlasne/l10n/app_localizations.dart';
+
+ProviderContainer _createContainer() {
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  final container = ProviderContainer(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      autoShowSyncAuthModalProvider.overrideWithValue(false),
+    ],
+  );
+  addTearDown(() async {
+    container.dispose();
+    await db.close();
+  });
+  return container;
+}
 
 Widget _wrapHome({
   required ProviderContainer container,
@@ -43,8 +62,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final container = _createContainer();
 
         await tester.pumpWidget(
           _wrapHome(container: container, size: const Size(1280, 900)),
@@ -107,8 +125,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final container = _createContainer();
 
         await tester.pumpWidget(
           _wrapHome(container: container, size: const Size(390, 844)),
@@ -162,8 +179,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final container = _createContainer();
 
         await tester.pumpWidget(
           _wrapHome(container: container, size: const Size(1280, 900)),
@@ -199,8 +215,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final container = _createContainer();
 
         await tester.pumpWidget(
           _wrapHome(container: container, size: const Size(1280, 900)),
@@ -270,8 +285,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final container = _createContainer();
 
         await tester.pumpWidget(
           _wrapHome(container: container, size: const Size(1280, 900)),
@@ -336,8 +350,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final container = _createContainer();
 
         await tester.pumpWidget(
           _wrapHome(container: container, size: const Size(390, 844)),

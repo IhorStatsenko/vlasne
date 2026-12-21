@@ -11,6 +11,7 @@ import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth_drive/widgets/drive_debug_card.dart';
 import '../../cash_flow/domain/cash_flow_models.dart';
 import 'dashboard_state_provider.dart';
 
@@ -147,6 +148,10 @@ class DashboardScreen extends ConsumerWidget {
                     first: upcomingCard,
                     second: recentCard,
                   ),
+                  const SizedBox(height: VlasneSpacing.xl),
+                  const DriveDebugCard(
+                    key: ValueKey<String>('dashboard_drive_debug_card'),
+                  ),
                 ] else ...<Widget>[
                   // Mobile order: Hero -> Capital Structure -> Upcoming ->
                   // Recent Operations -> Currency Rates strictly at bottom.
@@ -159,6 +164,10 @@ class DashboardScreen extends ConsumerWidget {
                   recentCard,
                   const SizedBox(height: VlasneSpacing.lg),
                   ratesCard,
+                  const SizedBox(height: VlasneSpacing.lg),
+                  const DriveDebugCard(
+                    key: ValueKey<String>('dashboard_drive_debug_card'),
+                  ),
                 ],
               ],
             ),

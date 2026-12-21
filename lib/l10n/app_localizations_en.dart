@@ -351,4 +351,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationSameAdjustment => 'New balance matches current balance';
+
+  @override
+  String get driveDebugTitle => 'Google Drive Sync Test (03_01)';
+
+  @override
+  String get driveDebugSubtitle => 'Temporary dev hook for appDataFolder';
+
+  @override
+  String get driveAuthSignInAction => 'Sign in with Google';
+
+  @override
+  String get driveAuthSignOutAction => 'Sign out';
+
+  @override
+  String get driveStatusLabel => 'Status';
+
+  @override
+  String get driveStatusUnauthenticated => 'Not signed in';
+
+  @override
+  String get driveStatusLoading => 'Authorizing...';
+
+  @override
+  String get driveStatusAuthenticated => 'Authenticated';
+
+  @override
+  String get driveStatusError => 'Auth error';
+
+  @override
+  String get driveAccountLabel => 'Account';
+
+  @override
+  String get driveAccountTokenOnly => 'Connected (access token active)';
+
+  @override
+  String get driveAccountNone => '—';
+
+  @override
+  String get driveFindReadAction => 'Find / Read File';
+
+  @override
+  String get driveWriteTestAction => 'Write Test JSON';
+
+  @override
+  String get driveFileIdLabel => 'File ID';
+
+  @override
+  String get driveEtagLabel => 'ETag';
+
+  @override
+  String get driveLastActionLabel => 'Last action';
+
+  @override
+  String get driveJsonPreviewLabel => 'JSON preview';
+
+  @override
+  String get driveActionFileNotFound =>
+      'File vlasne_backup_v1.json not found in appDataFolder.';
+
+  @override
+  String get driveActionReadSuccess => 'File read successfully.';
+
+  @override
+  String get driveActionCreateSuccess => 'Test JSON created in appDataFolder.';
+
+  @override
+  String get driveActionUpdateSuccess =>
+      'Test JSON updated with If-Match ETag.';
+
+  @override
+  String driveActionError(String message) {
+    return 'Error: $message';
+  }
+
+  @override
+  String get driveWebClientIdMissingHint =>
+      'Pass GOOGLE_WEB_CLIENT_ID via --dart-define on Web.';
+
+  @override
+  String get syncSectionTitle => 'Sync & Backup';
+
+  @override
+  String get syncSectionSubtitle =>
+      'Google Drive (single active device) and manual JSON backup';
+
+  @override
+  String get syncStatusLabel => 'Sync status';
+
+  @override
+  String get syncStatusIdle => 'Idle';
+
+  @override
+  String get syncStatusSyncing => 'Syncing...';
+
+  @override
+  String get syncStatusSynced => 'Synced';
+
+  @override
+  String get syncStatusOfflineReadOnly => 'Offline (read-only)';
+
+  @override
+  String get syncStatusHijacked => 'Session on another device';
+
+  @override
+  String get syncStatusNeedsAppUpdate => 'App update required';
+
+  @override
+  String get syncStatusError => 'Sync error';
+
+  @override
+  String get syncDeviceIdLabel => 'Device ID';
+
+  @override
+  String get syncActiveDeviceIdLabel => 'Active device';
+
+  @override
+  String get syncLastSyncedLabel => 'Last synced';
+
+  @override
+  String get syncNeverSynced => 'Never synced';
+
+  @override
+  String get syncNowAction => 'Sync now';
+
+  @override
+  String get syncPullFromDriveAction => 'Pull from Drive';
+
+  @override
+  String get syncReconnectAndPullAction => 'Reconnect & update data';
+
+  @override
+  String get syncLoginModalTitle => 'Sign in with Google';
+
+  @override
+  String get syncLoginModalBody =>
+      'Sign in with Google to keep your data synced across devices via Google Drive. Offline read-only viewing remains available without internet.';
+
+  @override
+  String get syncHijackedModalTitle => 'Signed in on another device';
+
+  @override
+  String get syncHijackedModalBody =>
+      'Your active session moved to another device. Reconnect and update your data from Google Drive to continue working here.';
+
+  @override
+  String get syncContinueOfflineAction => 'Later';
+
+  @override
+  String syncNeedsAppUpdateBanner(int version) {
+    return 'Remote backup was created by a newer app version (schema v$version). Writing to Drive is blocked — please update the app.';
+  }
+
+  @override
+  String get syncNeedsAppUpdateBannerGeneric =>
+      'Remote backup was created by a newer app version. Writing to Drive is blocked — please update the app.';
+
+  @override
+  String get syncManualExportAction => 'Export JSON';
+
+  @override
+  String get syncManualImportAction => 'Import JSON';
+
+  @override
+  String syncExportSuccess(String fileName) {
+    return 'Backup saved: $fileName';
+  }
+
+  @override
+  String get syncExportCancelled => 'Export cancelled.';
+
+  @override
+  String syncImportSuccess(String fileName, int accounts, int transactions) {
+    return 'Imported $fileName ($accounts accounts, $transactions transactions).';
+  }
+
+  @override
+  String get syncImportCancelled => 'Import cancelled.';
+
+  @override
+  String syncImportNeedsAppUpdate(int version) {
+    return 'Backup file uses newer schema v$version. Update the app before importing.';
+  }
+
+  @override
+  String get syncErrorChecksumMismatch =>
+      'SHA-256 checksum mismatch — backup file may be corrupted.';
+
+  @override
+  String get syncErrorInvalidJson => 'Invalid JSON backup file format.';
 }

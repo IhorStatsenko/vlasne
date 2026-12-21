@@ -11,7 +11,12 @@ import '../../accounts/presentation/account_form_modal.dart';
 import '../../accounts/presentation/accounts_screen.dart';
 import '../../accounts/presentation/transaction_form_modal.dart';
 import '../../accounts/presentation/transfer_form_modal.dart';
+import '../../auth_drive/models/drive_sync_models.dart';
+import '../../auth_drive/providers/auth_drive_providers.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
+import '../../sync/models/backup_envelope.dart';
+import '../../sync/providers/sync_providers.dart';
+import '../../sync/widgets/sync_auth_modal.dart';
 
 /// Holds the currently selected root tab index inside [HomeShell].
 class HomeTabNotifier extends Notifier<int> {
@@ -29,13 +34,135 @@ final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(
   HomeTabNotifier.new,
 );
 
-/// Root adaptive navigation shell hosting all 5 primary Vlasne tabs.
-class HomeShell extends ConsumerWidget {
+/// Root adaptive navigation shell hosting all 5 primary Vlasne tabs and
+/// managing the single-action Google sign-in / hijack reconnect modal.
+class HomeShell extends ConsumerStatefulWidget {
   /// Creates a [HomeShell].
   const HomeShell({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends ConsumerState<HomeShell> {
+  bool _isAuthModalOpen = false;
+  bool _modalCheckScheduled = false;
+  bool _dismissedUnauthModal = false;
+  bool _closingProgrammatically = false;
+  SyncAuthModalReason? _shownModalReason;
+  NavigatorState? _modalNavigator;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleModalSync();
+  }
+
+  void _scheduleModalSync() {
+    if (_modalCheckScheduled) {
+      return;
+    }
+    _modalCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _modalCheckScheduled = false;
+      if (!mounted) {
+        return;
+      }
+      _syncModalWithState();
+    });
+  }
+
+  void _syncModalWithState() {
+    if (!ref.read(autoShowSyncAuthModalProvider)) {
+      _closeAuthModalIfOpen();
+      return;
+    }
+
+    final GoogleAuthState authState = ref.read(googleAuthControllerProvider);
+    final SyncState syncState = ref.read(syncControllerProvider);
+
+    if (authState.isAuthenticated) {
+      _dismissedUnauthModal = false;
+    }
+
+    final SyncAuthModalReason? desiredReason;
+    if (!syncState.isOnline || syncState.status == SyncStatus.offlineReadOnly) {
+      // Never kick the user out to the login modal while offline.
+      desiredReason = null;
+    } else if (syncState.status == SyncStatus.needsAppUpdate) {
+      desiredReason = null;
+    } else if (syncState.status == SyncStatus.hijacked) {
+      desiredReason = SyncAuthModalReason.hijacked;
+    } else if (authState.status == GoogleAuthStatus.unauthenticated &&
+        !_dismissedUnauthModal) {
+      desiredReason = SyncAuthModalReason.unauthenticated;
+    } else if (authState.status == GoogleAuthStatus.loading ||
+        syncState.status == SyncStatus.syncing ||
+        (authState.status == GoogleAuthStatus.error && _isAuthModalOpen)) {
+      // Keep the already-open modal visible during sign-in/sync or auth errors.
+      desiredReason = _shownModalReason;
+    } else {
+      desiredReason = null;
+    }
+
+    if (desiredReason == null) {
+      _closeAuthModalIfOpen();
+      return;
+    }
+
+    if (!_isAuthModalOpen) {
+      _openAuthModal(desiredReason);
+    }
+  }
+
+  void _openAuthModal(SyncAuthModalReason reason) {
+    _isAuthModalOpen = true;
+    _shownModalReason = reason;
+    _modalNavigator = Navigator.of(context, rootNavigator: true);
+
+    showSyncAuthModal(context, reason: reason).whenComplete(() {
+      final bool wasClosedProgrammatically = _closingProgrammatically;
+      final SyncAuthModalReason? closedReason = _shownModalReason;
+      _closingProgrammatically = false;
+      _isAuthModalOpen = false;
+      _shownModalReason = null;
+      _modalNavigator = null;
+
+      if (!mounted) {
+        return;
+      }
+
+      if (!wasClosedProgrammatically &&
+          closedReason == SyncAuthModalReason.unauthenticated &&
+          !ref.read(googleAuthControllerProvider).isAuthenticated) {
+        _dismissedUnauthModal = true;
+      }
+    });
+  }
+
+  void _closeAuthModalIfOpen() {
+    if (!_isAuthModalOpen || _closingProgrammatically) {
+      return;
+    }
+    final NavigatorState? navigator = _modalNavigator;
+    if (navigator != null && navigator.mounted && navigator.canPop()) {
+      _closingProgrammatically = true;
+      navigator.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<GoogleAuthState>(googleAuthControllerProvider, (_, _) {
+      _scheduleModalSync();
+    });
+    ref.listen<SyncState>(syncControllerProvider, (_, _) {
+      _scheduleModalSync();
+    });
+    ref.listen<bool>(autoShowSyncAuthModalProvider, (_, _) {
+      _scheduleModalSync();
+    });
+
     final l10n = AppLocalizations.of(context)!;
     final selectedIndex = ref.watch(homeTabProvider);
     final syncBannerState = ref.watch(syncBannerStateProvider);
@@ -74,9 +201,13 @@ class HomeShell extends ConsumerWidget {
         ? null
         : SyncStatusBanner(
             state: syncBannerState,
-            onReconnect: () => ref
-                .read(syncBannerStateProvider.notifier)
-                .setState(SyncBannerState.none),
+            remoteSchemaVersion:
+                ref.watch(syncControllerProvider).remoteSchemaVersion,
+            onPullFromDrive: syncBannerState == SyncBannerState.sessionHijacked
+                ? () => ref
+                    .read(syncControllerProvider.notifier)
+                    .reconnectAndPull()
+                : null,
           );
 
     final mobileAppBar = isExpanded ? null : _buildMobileAppBar(context, ref);
