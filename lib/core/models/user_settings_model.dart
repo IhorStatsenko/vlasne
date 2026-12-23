@@ -12,6 +12,7 @@ abstract class UserSettingsModel with _$UserSettingsModel {
     @Default(BaseCurrency.uah) BaseCurrency baseCurrency,
     @Default(AppLocale.uk) AppLocale locale,
     @Default(FxRateSource.nbu) FxRateSource fxRateSource,
+    @Default(true) bool showWelcomeModal,
     required DateTime updatedAt,
   }) = _UserSettingsModel;
 

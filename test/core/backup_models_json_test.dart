@@ -166,6 +166,7 @@ void main() {
       expect(envelope.schemaVersion, equals(1));
       expect(envelope.data.settings.baseCurrency, equals(BaseCurrency.uah));
       expect(envelope.data.settings.locale, equals(AppLocale.uk));
+      expect(envelope.data.settings.showWelcomeModal, isTrue);
       expect(envelope.data.accounts.single.balance, equals(DecimalUtils.parse('45200.5')));
       expect(envelope.data.transactions.single.type, equals(TransactionType.transferOut));
       expect(envelope.data.deposits.single.payoutType, equals(DepositPayoutType.monthlyToAccount));

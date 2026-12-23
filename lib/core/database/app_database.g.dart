@@ -6199,6 +6199,21 @@ class $UserSettingsTable extends UserSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('nbu'),
   ).withConverter<FxRateSource>($UserSettingsTable.$converterfxRateSource);
+  static const VerificationMeta _showWelcomeModalMeta = const VerificationMeta(
+    'showWelcomeModal',
+  );
+  @override
+  late final GeneratedColumn<bool> showWelcomeModal = GeneratedColumn<bool>(
+    'show_welcome_modal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("show_welcome_modal" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> updatedAt =
       GeneratedColumn<String>(
@@ -6214,6 +6229,7 @@ class $UserSettingsTable extends UserSettings
     baseCurrency,
     locale,
     fxRateSource,
+    showWelcomeModal,
     updatedAt,
   ];
   @override
@@ -6232,6 +6248,15 @@ class $UserSettingsTable extends UserSettings
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('show_welcome_modal')) {
+      context.handle(
+        _showWelcomeModalMeta,
+        showWelcomeModal.isAcceptableOrUnknown(
+          data['show_welcome_modal']!,
+          _showWelcomeModalMeta,
+        ),
+      );
     }
     return context;
   }
@@ -6264,6 +6289,10 @@ class $UserSettingsTable extends UserSettings
           data['${effectivePrefix}fx_rate_source'],
         )!,
       ),
+      showWelcomeModal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_welcome_modal'],
+      )!,
       updatedAt: $UserSettingsTable.$converterupdatedAt.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -6293,12 +6322,14 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
   final BaseCurrency baseCurrency;
   final AppLocale locale;
   final FxRateSource fxRateSource;
+  final bool showWelcomeModal;
   final DateTime updatedAt;
   const UserSetting({
     required this.id,
     required this.baseCurrency,
     required this.locale,
     required this.fxRateSource,
+    required this.showWelcomeModal,
     required this.updatedAt,
   });
   @override
@@ -6320,6 +6351,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
         $UserSettingsTable.$converterfxRateSource.toSql(fxRateSource),
       );
     }
+    map['show_welcome_modal'] = Variable<bool>(showWelcomeModal);
     {
       map['updated_at'] = Variable<String>(
         $UserSettingsTable.$converterupdatedAt.toSql(updatedAt),
@@ -6334,6 +6366,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       baseCurrency: Value(baseCurrency),
       locale: Value(locale),
       fxRateSource: Value(fxRateSource),
+      showWelcomeModal: Value(showWelcomeModal),
       updatedAt: Value(updatedAt),
     );
   }
@@ -6348,6 +6381,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       baseCurrency: serializer.fromJson<BaseCurrency>(json['baseCurrency']),
       locale: serializer.fromJson<AppLocale>(json['locale']),
       fxRateSource: serializer.fromJson<FxRateSource>(json['fxRateSource']),
+      showWelcomeModal: serializer.fromJson<bool>(json['showWelcomeModal']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -6359,6 +6393,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       'baseCurrency': serializer.toJson<BaseCurrency>(baseCurrency),
       'locale': serializer.toJson<AppLocale>(locale),
       'fxRateSource': serializer.toJson<FxRateSource>(fxRateSource),
+      'showWelcomeModal': serializer.toJson<bool>(showWelcomeModal),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -6368,12 +6403,14 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
     BaseCurrency? baseCurrency,
     AppLocale? locale,
     FxRateSource? fxRateSource,
+    bool? showWelcomeModal,
     DateTime? updatedAt,
   }) => UserSetting(
     id: id ?? this.id,
     baseCurrency: baseCurrency ?? this.baseCurrency,
     locale: locale ?? this.locale,
     fxRateSource: fxRateSource ?? this.fxRateSource,
+    showWelcomeModal: showWelcomeModal ?? this.showWelcomeModal,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   UserSetting copyWithCompanion(UserSettingsCompanion data) {
@@ -6386,6 +6423,9 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       fxRateSource: data.fxRateSource.present
           ? data.fxRateSource.value
           : this.fxRateSource,
+      showWelcomeModal: data.showWelcomeModal.present
+          ? data.showWelcomeModal.value
+          : this.showWelcomeModal,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -6397,14 +6437,21 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
           ..write('baseCurrency: $baseCurrency, ')
           ..write('locale: $locale, ')
           ..write('fxRateSource: $fxRateSource, ')
+          ..write('showWelcomeModal: $showWelcomeModal, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, baseCurrency, locale, fxRateSource, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    baseCurrency,
+    locale,
+    fxRateSource,
+    showWelcomeModal,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6413,6 +6460,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
           other.baseCurrency == this.baseCurrency &&
           other.locale == this.locale &&
           other.fxRateSource == this.fxRateSource &&
+          other.showWelcomeModal == this.showWelcomeModal &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -6421,6 +6469,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
   final Value<BaseCurrency> baseCurrency;
   final Value<AppLocale> locale;
   final Value<FxRateSource> fxRateSource;
+  final Value<bool> showWelcomeModal;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const UserSettingsCompanion({
@@ -6428,6 +6477,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     this.baseCurrency = const Value.absent(),
     this.locale = const Value.absent(),
     this.fxRateSource = const Value.absent(),
+    this.showWelcomeModal = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -6436,6 +6486,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     this.baseCurrency = const Value.absent(),
     this.locale = const Value.absent(),
     this.fxRateSource = const Value.absent(),
+    this.showWelcomeModal = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -6445,6 +6496,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     Expression<String>? baseCurrency,
     Expression<String>? locale,
     Expression<String>? fxRateSource,
+    Expression<bool>? showWelcomeModal,
     Expression<String>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -6453,6 +6505,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
       if (baseCurrency != null) 'base_currency': baseCurrency,
       if (locale != null) 'locale': locale,
       if (fxRateSource != null) 'fx_rate_source': fxRateSource,
+      if (showWelcomeModal != null) 'show_welcome_modal': showWelcomeModal,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -6463,6 +6516,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     Value<BaseCurrency>? baseCurrency,
     Value<AppLocale>? locale,
     Value<FxRateSource>? fxRateSource,
+    Value<bool>? showWelcomeModal,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -6471,6 +6525,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
       baseCurrency: baseCurrency ?? this.baseCurrency,
       locale: locale ?? this.locale,
       fxRateSource: fxRateSource ?? this.fxRateSource,
+      showWelcomeModal: showWelcomeModal ?? this.showWelcomeModal,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -6497,6 +6552,9 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
         $UserSettingsTable.$converterfxRateSource.toSql(fxRateSource.value),
       );
     }
+    if (showWelcomeModal.present) {
+      map['show_welcome_modal'] = Variable<bool>(showWelcomeModal.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(
         $UserSettingsTable.$converterupdatedAt.toSql(updatedAt.value),
@@ -6515,6 +6573,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
           ..write('baseCurrency: $baseCurrency, ')
           ..write('locale: $locale, ')
           ..write('fxRateSource: $fxRateSource, ')
+          ..write('showWelcomeModal: $showWelcomeModal, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -12982,6 +13041,7 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<BaseCurrency> baseCurrency,
       Value<AppLocale> locale,
       Value<FxRateSource> fxRateSource,
+      Value<bool> showWelcomeModal,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -12991,6 +13051,7 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<BaseCurrency> baseCurrency,
       Value<AppLocale> locale,
       Value<FxRateSource> fxRateSource,
+      Value<bool> showWelcomeModal,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -13025,6 +13086,11 @@ class $$UserSettingsTableFilterComposer
   get fxRateSource => $composableBuilder(
     column: $table.fxRateSource,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get showWelcomeModal => $composableBuilder(
+    column: $table.showWelcomeModal,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnWithTypeConverterFilters<DateTime, DateTime, String> get updatedAt =>
@@ -13063,6 +13129,11 @@ class $$UserSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get showWelcomeModal => $composableBuilder(
+    column: $table.showWelcomeModal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -13095,6 +13166,11 @@ class $$UserSettingsTableAnnotationComposer
         column: $table.fxRateSource,
         builder: (column) => column,
       );
+
+  GeneratedColumn<bool> get showWelcomeModal => $composableBuilder(
+    column: $table.showWelcomeModal,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<DateTime, String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -13135,6 +13211,7 @@ class $$UserSettingsTableTableManager
                 Value<BaseCurrency> baseCurrency = const Value.absent(),
                 Value<AppLocale> locale = const Value.absent(),
                 Value<FxRateSource> fxRateSource = const Value.absent(),
+                Value<bool> showWelcomeModal = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion(
@@ -13142,6 +13219,7 @@ class $$UserSettingsTableTableManager
                 baseCurrency: baseCurrency,
                 locale: locale,
                 fxRateSource: fxRateSource,
+                showWelcomeModal: showWelcomeModal,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -13151,6 +13229,7 @@ class $$UserSettingsTableTableManager
                 Value<BaseCurrency> baseCurrency = const Value.absent(),
                 Value<AppLocale> locale = const Value.absent(),
                 Value<FxRateSource> fxRateSource = const Value.absent(),
+                Value<bool> showWelcomeModal = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion.insert(
@@ -13158,6 +13237,7 @@ class $$UserSettingsTableTableManager
                 baseCurrency: baseCurrency,
                 locale: locale,
                 fxRateSource: fxRateSource,
+                showWelcomeModal: showWelcomeModal,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

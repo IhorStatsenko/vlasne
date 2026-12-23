@@ -47,6 +47,7 @@ class DriftBackupService {
             baseCurrency: settingsRow.baseCurrency,
             locale: settingsRow.locale,
             fxRateSource: settingsRow.fxRateSource,
+            showWelcomeModal: settingsRow.showWelcomeModal,
             updatedAt: settingsRow.updatedAt.toUtc(),
           );
 
@@ -99,6 +100,7 @@ class DriftBackupService {
               baseCurrency: Value(data.settings.baseCurrency),
               locale: Value(data.settings.locale),
               fxRateSource: Value(data.settings.fxRateSource),
+              showWelcomeModal: Value(data.settings.showWelcomeModal),
               updatedAt: data.settings.updatedAt.toUtc(),
             ),
           );

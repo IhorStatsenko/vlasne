@@ -179,7 +179,6 @@ class _DriveDebugCardState extends ConsumerState<DriveDebugCard> {
 
     final SyncBannerState cardBannerState = switch (syncState.status) {
       SyncStatus.offlineReadOnly => SyncBannerState.offlineReadOnly,
-      SyncStatus.hijacked => SyncBannerState.sessionHijacked,
       SyncStatus.needsAppUpdate => SyncBannerState.needsAppUpdate,
       _ => SyncBannerState.none,
     };

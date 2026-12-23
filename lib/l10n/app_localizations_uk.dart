@@ -557,4 +557,150 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get syncErrorInvalidJson => 'Некоректний формат JSON-файлу.';
+
+  @override
+  String get syncWriteBlockedOffline =>
+      'У режимі офлайн зміни заблоковано (лише перегляд). Підключіться до інтернету, щоб продовжити.';
+
+  @override
+  String get syncWriteBlockedHijacked =>
+      'Зміни заблоковано: активну сесію перехоплено іншим пристроєм. Підключіться знову, щоб продовжити.';
+
+  @override
+  String get syncWriteBlockedNeedsUpdate =>
+      'Зміни заблоковано: резервна копія потребує новішої версії додатку.';
+
+  @override
+  String get editOperationAction => 'Редагувати операцію';
+
+  @override
+  String get editTransferAction => 'Редагувати переказ';
+
+  @override
+  String get deleteAction => 'Видалити';
+
+  @override
+  String get deleteTransactionTitle => 'Видалити транзакцію?';
+
+  @override
+  String get deleteTransactionBody =>
+      'Транзакцію буде видалено, а баланс рахунку перераховано.';
+
+  @override
+  String get deleteTransferTitle => 'Видалити парний переказ?';
+
+  @override
+  String get deleteTransferBody =>
+      'Обидва пов’язані записи переказу буде видалено, а баланси обох рахунків — оновлено.';
+
+  @override
+  String get noUpcomingCashFlow =>
+      'Найближчих запланованих платежів поки немає.';
+
+  @override
+  String get noRecentOperations => 'Операцій поки немає.';
+
+  @override
+  String get settingsTitle => 'Налаштування';
+
+  @override
+  String get settingsSubtitle =>
+      'Параметри, курси валют, тема та хмарна синхронізація.';
+
+  @override
+  String get settingsPreferencesTitle => 'Параметри';
+
+  @override
+  String get settingsLanguageLabel => 'Мова';
+
+  @override
+  String get settingsLanguageUk => 'Українська';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsBaseCurrencyLabel => 'Базова валюта';
+
+  @override
+  String get settingsFxSourceLabel => 'Джерело курсів валют';
+
+  @override
+  String get settingsThemeLabel => 'Тема оформлення';
+
+  @override
+  String get welcomeTitle => 'Ласкаво просимо до Власне';
+
+  @override
+  String get welcomeSubtitle =>
+      'Оберіть мову та базову валюту перед обліком капіталу у UAH, USD та EUR.';
+
+  @override
+  String get welcomeCreateFirstAccountAction => 'Створити перший рахунок';
+
+  @override
+  String get welcomeGoToDashboardAction => 'Перейти до дашборду';
+
+  @override
+  String get welcomeReadyHint =>
+      'Ці параметри можна будь-коли змінити в Налаштуваннях.';
+
+  @override
+  String get authWelcomeDescription =>
+      'Власне допомагає контролювати всі ваші особисті активи в одному місці — від готівки й карток до депозитів, ОВДП, акцій та криптовалют. Усі дані зберігаються локально на вашому пристрої та синхронізуються напряму через приховану папку appDataFolder вашого Google Drive. Розробник не має доступу до ваших фінансових даних.';
+
+  @override
+  String get authPrivacyPolicyLink => 'Політика конфіденційності';
+
+  @override
+  String get authPrivacyPolicyTitle => 'Політика конфіденційності';
+
+  @override
+  String get authPrivacyPolicyGotIt => 'Зрозуміло';
+
+  @override
+  String get authPrivacyPolicyBody =>
+      'Політика конфіденційності застосунку «Власне (Vlasne)»\n\nДата набрання чинності: [ДД.ММ.РРРР]\n\nЗастосунок «Власне (Vlasne)» створено за принципом «Власне²» (Zero-Backend Privacy): ми не маємо власних серверів для зберігання або обробки ваших фінансових даних.\n\n1. Які дані ми не збираємо\nРозробник не збирає, не зберігає на своїх серверах і не передає третім особам ваші баланси, транзакції, переліки активів, депозити, кредити, ОВДП, інвестиції чи фінансові плани. У застосунку відсутні рекламні трекери та системи профілювання.\n\n2. Локальне зберігання та синхронізація через Google Drive (appDataFolder)\n• Усі ваші фінансові записи зберігаються локально на вашому пристрої (у базі даних SQLite / браузерному сховищі).\n• Для синхронізації між пристроями застосунок використовує виключно ваш особистий хмарний диск Google Drive через офіційний інтерфейс Google Drive API з мінімальним рівнем доступу (https://www.googleapis.com/auth/drive.appdata).\n• Цей дозвіл надає доступ лише до прихованої системної папки застосунку (appDataFolder) для збереження та читання резервної копії ваших даних (vlasne_backup_v1.json). Застосунок не має доступу до жодних інших ваших файлів, документів або папок на Google Drive.\n• Передача даних між вашим пристроєм і Google Drive відбувається напряму через захищене з\'єднання HTTPS без участі серверів розробника.\n\n3. Отримання публічних ринкових котирувань і курсів валют\n• Для відображення актуальних курсів валют (НБУ, Monobank, ПриватБанк), довідника ОВДП та ринкових котирувань акцій або криптовалют застосунок виконує запити до відкритих публічних API.\n• У вебверсії (Flutter Web) такі запити можуть проходити через безстановий (stateless) CORS-проксі на базі Cloudflare Workers. Через цей проксі передаються виключно анонімні запити публічних тікерів і валют; жодні персональні дані, баланси, транзакції чи токени авторизації Google Drive через проксі ніколи не проходять і не журналюються.\n\n4. Видалення даних та керування доступом\n• Ви в будь-який момент можете експортувати свої дані у локальний файл .json, видалити локальні дані застосунку або відкликати доступ до Google Drive у налаштуваннях безпеки вашого Google-акаунту (https://myaccount.google.com/permissions).\n\n5. Контакти\nЗ питань приватності звертайтеся на адресу: support.vlasne@gmail.com.';
+
+  @override
+  String get authDontShowOnStartup => 'Не показувати при вході';
+
+  @override
+  String get authContinueAction => 'Продовжити';
+
+  @override
+  String get authExitAction => 'Вийти';
+
+  @override
+  String get authLoginTitle => 'Вхід до Власне';
+
+  @override
+  String get authLoginSubtitle =>
+      'Увійдіть через Google, щоб синхронізувати та захистити ваші дані у Google Drive.';
+
+  @override
+  String get authLoginNoAccountLink => 'Немає Google-акаунта? Створити';
+
+  @override
+  String get authLoginHijackedMessage =>
+      'Сесія активна на іншому пристрої. Для продовження виконайте вхід повторно.';
+
+  @override
+  String get authLoginOfflineMessage =>
+      'Немає підключення до інтернету. Перевірте з\'єднання, щоб увійти';
+
+  @override
+  String get authCheckConnectionAction => 'Перевірити з’єднання';
+
+  @override
+  String get authFirstAccountPromptTitle =>
+      'Чи бажаєте створити ваш перший рахунок?';
+
+  @override
+  String get authFirstAccountPromptBody =>
+      'Файл резервної копії створено у Google Drive. Додайте перший рахунок зараз або перейдіть до дашборду.';
+
+  @override
+  String get settingsShowWelcomeModalLabel =>
+      'Показувати вікно привітання при вході';
 }

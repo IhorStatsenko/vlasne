@@ -243,7 +243,10 @@ depo_securities_cache | fx_rates_cache | market_quotes_cache | sync_metadata
 | `base_currency` | `TEXT` | `NOT NULL DEFAULT 'UAH'` | Enum: `UAH`, `USD`, `EUR` | 
 | `locale` | `TEXT` | `NOT NULL DEFAULT 'uk'` | Enum: `uk`, `en` (`US-6.6`) | 
 | `fx_rate_source` | `TEXT` | `NOT NULL DEFAULT 'nbu'` | Enum: `nbu`, `monobank`, `privatbank` (`AC-6.2.2`) | 
+| `show_welcome_modal` | `INTEGER` | `NOT NULL DEFAULT 1` | `bool` — показувати `WelcomeModal` при запуску (додано у Drift `schemaVersion = 2`) | 
 | `updated_at` | `TEXT` | `NOT NULL` | UTC ISO-8601 | 
+
+> **Міграція Drift:** поточна версія схеми БД `AppDatabase.schemaVersion` = `2` (у `onUpgrade` для `from < 2` виконується `addColumn(userSettings, userSettings.showWelcomeModal)`). Формат JSON-бекапу залишається зворотно сумісним (`schemaVersion: 1`): якщо у старому файлі поле `showWelcomeModal` відсутнє, воно десеріалізується як `true` (`@Default(true)`).
 
 ### 2.3. Таблиці локального кешу API та метаданих сесії (Local-Only Scope)
 
@@ -645,6 +648,7 @@ abstract class UserSettingsModel with _$UserSettingsModel {
     @Default(BaseCurrency.uah) BaseCurrency baseCurrency,
     @Default(AppLocale.uk) AppLocale locale,
     @Default(FxRateSource.nbu) FxRateSource fxRateSource,
+    @Default(true) bool showWelcomeModal,
     required DateTime updatedAt,
   }) = _UserSettingsModel;
 
@@ -807,6 +811,7 @@ abstract class VlasneBackupEnvelope with _$VlasneBackupEnvelope {
       "baseCurrency": "UAH",
       "locale": "uk",
       "fxRateSource": "nbu",
+      "showWelcomeModal": true,
       "updatedAt": "2026-12-09T09:00:00.000Z"
     },
     "accounts": [

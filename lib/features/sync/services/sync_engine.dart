@@ -68,6 +68,319 @@ class SyncEngine {
     }
   }
 
+  /// Performs a fast local write guard, checks Google Drive for remote session
+  /// takeover (`activeDeviceId` / `ETag`), and re-verifies writability.
+  Future<void> ensureWritableAsync() async {
+    ensureWritable();
+    await checkRemoteSession();
+    ensureWritable();
+  }
+
+  /// Re-checks network connectivity immediately (used by the offline retry
+  /// control inside `LoginModal`).
+  Future<bool> recheckConnectivity() async {
+    if (_disposed) {
+      return _state.isOnline;
+    }
+    final bool online = await _probeOnline();
+    if (!online) {
+      _debounceTimer?.cancel();
+      _emit(
+        _state.copyWith(
+          isOnline: false,
+          isInitialized: true,
+          status: SyncStatus.offlineReadOnly,
+          clearErrorMessage: true,
+        ),
+      );
+      await _backupService.updateSyncMetadata(
+        sessionStatus: SyncSessionStatus.offlineReadonly,
+      );
+      return false;
+    }
+
+    final SyncStatus nextStatus = _state.status == SyncStatus.offlineReadOnly
+        ? SyncStatus.idle
+        : _state.status;
+    _emit(
+      _state.copyWith(
+        isOnline: true,
+        isInitialized: true,
+        status: nextStatus,
+        clearErrorMessage: true,
+      ),
+    );
+    return true;
+  }
+
+  /// Clears transient session flags after an explicit user sign-out.
+  Future<void> resetOnSignOut() async {
+    _debounceTimer?.cancel();
+    _emit(
+      _state.copyWith(
+        status: _state.isOnline ? SyncStatus.idle : SyncStatus.offlineReadOnly,
+        wasHijacked: false,
+        hasPendingChanges: false,
+        isFirstTimeSetup: false,
+        clearErrorMessage: true,
+        clearMigrationErrorType: true,
+      ),
+    );
+    await _backupService.updateSyncMetadata(
+      sessionStatus: _state.isOnline
+          ? SyncSessionStatus.unauthenticated
+          : SyncSessionStatus.offlineReadonly,
+    );
+  }
+
+  /// Lightweight remote session verification triggered on window/app focus
+  /// regain and before mutations to detect takeover by another device.
+  Future<void> checkRemoteSession() async {
+    if (_disposed || _isSyncInFlight) {
+      return;
+    }
+    if (!_isAuthenticated() || !_state.isOnline || _state.isHijacked) {
+      return;
+    }
+
+    final String deviceId =
+        _state.deviceId ?? await _backupService.getOrCreateLocalDeviceId();
+    final String? previousEtag = _state.lastEtag;
+    final bool previousHasHttpEtag = _state.hasHttpEtag;
+    final String? previousChecksum = _state.lastChecksum;
+
+    _isSyncInFlight = true;
+    try {
+      final DriveFileMetadata? found = await _driveClient.findBackupFile();
+      if (found == null) {
+        return;
+      }
+
+      // Fast path: unchanged metadata token means no remote takeover occurred.
+      final bool tokenComparable = previousHasHttpEtag == found.hasHttpEtag;
+      if (tokenComparable &&
+          previousEtag != null &&
+          found.etag != null &&
+          found.etag == previousEtag) {
+        return;
+      }
+
+      final DriveFileContent remoteContent =
+          await _driveClient.readBackupFile(found.fileId);
+      final String? remoteEtag = remoteContent.metadata.etag ?? found.etag;
+      final bool hasHttpEtag = remoteContent.metadata.hasHttpEtag;
+
+      final BackupMigrationResult migration =
+          JsonBackupMigrator.migrateFromRawString(remoteContent.rawJson);
+
+      switch (migration) {
+        case BackupMigrationNeedsAppUpdate(:final int remoteSchemaVersion):
+          _emit(
+            _state.copyWith(
+              status: SyncStatus.needsAppUpdate,
+              driveFileId: found.fileId,
+              lastEtag: remoteEtag,
+              hasHttpEtag: hasHttpEtag,
+              remoteSchemaVersion: remoteSchemaVersion,
+              hasPendingChanges: false,
+              clearErrorMessage: true,
+            ),
+          );
+          return;
+
+        case BackupMigrationFailure():
+          return;
+
+        case BackupMigrationSuccess(:final VlasneBackupEnvelope envelope):
+          final bool ownedByAnotherDevice =
+              envelope.activeDeviceId.isNotEmpty &&
+              envelope.activeDeviceId != deviceId;
+          final bool comparableTokens = previousHasHttpEtag == hasHttpEtag;
+          final bool etagChangedUnexpectedly =
+              comparableTokens &&
+              previousEtag != null &&
+              remoteEtag != null &&
+              previousEtag != remoteEtag;
+          final bool contentDiffersFromKnown =
+              previousChecksum != null &&
+              envelope.checksum != previousChecksum;
+
+          if (ownedByAnotherDevice ||
+              (etagChangedUnexpectedly && contentDiffersFromKnown)) {
+            await _markHijacked(
+              remoteActiveDeviceId: envelope.activeDeviceId,
+              driveFileId: found.fileId,
+              remoteEtag: remoteEtag,
+              hasHttpEtag: hasHttpEtag,
+            );
+            return;
+          }
+
+          // Update cached token silently if Drive bumped metadata without conflict.
+          if (remoteEtag != previousEtag || hasHttpEtag != previousHasHttpEtag) {
+            await _backupService.updateSyncMetadata(
+              lastEtag: remoteEtag,
+              clearLastEtag: remoteEtag == null,
+              sessionStatus: SyncSessionStatus.active,
+            );
+            _emit(
+              _state.copyWith(
+                driveFileId: found.fileId,
+                lastEtag: remoteEtag,
+                clearLastEtag: remoteEtag == null,
+                hasHttpEtag: hasHttpEtag,
+              ),
+            );
+          }
+      }
+    } on DriveConflictException catch (conflict) {
+      await _markHijacked(
+        remoteActiveDeviceId: _state.activeDeviceId,
+        driveFileId: _state.driveFileId,
+        remoteEtag: conflict.currentEtag ?? _state.lastEtag,
+        hasHttpEtag: conflict.currentEtag != null || _state.hasHttpEtag,
+      );
+    } on DriveAuthException {
+      // Auth token failures are handled by GoogleAuthController on interactive retry.
+    } catch (error) {
+      if (_isNetworkException(error)) {
+        await _enterOfflineReadOnly();
+      }
+    } finally {
+      _isSyncInFlight = false;
+    }
+  }
+
+  /// Interactive sign-in sync flow triggered when the user clicks
+  /// "Sign in with Google" in `LoginModal`.
+  ///
+  /// - If no `vlasne_backup_v1.json` exists in `appDataFolder`, creates the
+  ///   initial DB file on Google Drive and marks [SyncState.isFirstTimeSetup].
+  /// - If the file already exists (even if owned by another device), pulls and
+  ///   atomically imports it without overwriting with a new empty DB, claims
+  ///   `activeDeviceId = localDeviceId`, and clears [SyncState.wasHijacked].
+  Future<void> syncOrCreateOnSignIn() async {
+    if (_disposed || _isSyncInFlight) {
+      return;
+    }
+
+    final String deviceId =
+        _state.deviceId ?? await _backupService.getOrCreateLocalDeviceId();
+    if (_state.deviceId == null) {
+      _emit(_state.copyWith(deviceId: deviceId));
+    }
+
+    if (!_state.isOnline) {
+      _emit(_state.copyWith(status: SyncStatus.offlineReadOnly));
+      return;
+    }
+    if (!_isAuthenticated()) {
+      return;
+    }
+
+    _debounceTimer?.cancel();
+    _isSyncInFlight = true;
+    _emit(
+      _state.copyWith(
+        status: SyncStatus.syncing,
+        clearErrorMessage: true,
+        clearMigrationErrorType: true,
+      ),
+    );
+
+    try {
+      final DriveFileMetadata? found = await _driveClient.findBackupFile();
+      if (found == null) {
+        await _createInitialRemoteSnapshot(
+          deviceId,
+          markFirstTimeIfEmpty: true,
+        );
+        return;
+      }
+
+      final DriveFileContent remoteContent =
+          await _driveClient.readBackupFile(found.fileId);
+      final String? remoteEtag = remoteContent.metadata.etag ?? found.etag;
+      final bool hasHttpEtag = remoteContent.metadata.hasHttpEtag;
+
+      final BackupMigrationResult migration =
+          JsonBackupMigrator.migrateFromRawString(remoteContent.rawJson);
+
+      switch (migration) {
+        case BackupMigrationNeedsAppUpdate(:final int remoteSchemaVersion):
+          _emit(
+            _state.copyWith(
+              status: SyncStatus.needsAppUpdate,
+              driveFileId: found.fileId,
+              lastEtag: remoteEtag,
+              hasHttpEtag: hasHttpEtag,
+              remoteSchemaVersion: remoteSchemaVersion,
+              hasPendingChanges: false,
+              wasHijacked: false,
+              clearErrorMessage: true,
+            ),
+          );
+          return;
+
+        case BackupMigrationFailure(
+            :final BackupMigrationErrorType errorType,
+            :final String message,
+          ):
+          _emit(
+            _state.copyWith(
+              status: SyncStatus.error,
+              driveFileId: found.fileId,
+              lastEtag: remoteEtag,
+              hasHttpEtag: hasHttpEtag,
+              migrationErrorType: errorType,
+              errorMessage: message,
+            ),
+          );
+          return;
+
+        case BackupMigrationSuccess(:final VlasneBackupEnvelope envelope):
+          // Always pull and atomically import existing Drive backup first.
+          await _backupService.importEnvelopeAtomic(envelope);
+          final VlasneBackupEnvelope claimedEnvelope = envelope.copyWith(
+            activeDeviceId: deviceId,
+            exportedAt: _clock(),
+          );
+          await _uploadEnvelopeUpdate(
+            fileId: found.fileId,
+            envelope: claimedEnvelope,
+            ifMatchEtag: hasHttpEtag ? remoteEtag : null,
+          );
+      }
+    } on DriveConflictException catch (conflict) {
+      await _markHijacked(
+        remoteActiveDeviceId: _state.activeDeviceId,
+        driveFileId: _state.driveFileId,
+        remoteEtag: conflict.currentEtag ?? _state.lastEtag,
+        hasHttpEtag: conflict.currentEtag != null || _state.hasHttpEtag,
+      );
+    } on DriveAuthException catch (authError) {
+      _emit(
+        _state.copyWith(
+          status: SyncStatus.error,
+          errorMessage: authError.message,
+        ),
+      );
+    } catch (error) {
+      if (_isNetworkException(error)) {
+        await _enterOfflineReadOnly();
+      } else {
+        _emit(
+          _state.copyWith(
+            status: SyncStatus.error,
+            errorMessage: error.toString(),
+          ),
+        );
+      }
+    } finally {
+      _isSyncInFlight = false;
+    }
+  }
+
   /// Loads or creates the persistent local `deviceId`, restores saved
   /// `sync_metadata`, checks initial connectivity, and subscribes to
   /// connectivity updates.
@@ -83,15 +396,19 @@ class SyncEngine {
       final bool online = await _probeOnline();
 
       SyncStatus initialStatus = SyncStatus.idle;
+      bool wasHijacked = false;
       if (!online) {
         initialStatus = SyncStatus.offlineReadOnly;
       } else if (metadata?.sessionStatus == SyncSessionStatus.hijacked) {
         initialStatus = SyncStatus.hijacked;
+        wasHijacked = true;
       }
 
       _emit(
         _state.copyWith(
           status: initialStatus,
+          isInitialized: true,
+          wasHijacked: wasHijacked,
           deviceId: deviceId,
           activeDeviceId: metadata?.activeDeviceId,
           driveFileId: metadata?.driveFileId,
@@ -210,7 +527,7 @@ class SyncEngine {
     try {
       final DriveFileMetadata? found = await _driveClient.findBackupFile();
       if (found == null) {
-        await _createInitialRemoteSnapshot(deviceId);
+        await _createInitialRemoteSnapshot(deviceId, markFirstTimeIfEmpty: true);
         return;
       }
 
@@ -336,6 +653,7 @@ class SyncEngine {
               lastChecksum: envelope.checksum,
               lastSyncedAt: syncedAt,
               hasPendingChanges: false,
+              wasHijacked: false,
               clearRemoteSchemaVersion: true,
               clearMigrationErrorType: true,
               clearErrorMessage: true,
@@ -738,6 +1056,14 @@ class SyncEngine {
     }
   }
 
+  /// Marks first-time welcome setup as completed.
+  void completeFirstTimeSetup() {
+    if (!_state.isFirstTimeSetup) {
+      return;
+    }
+    _emit(_state.copyWith(isFirstTimeSetup: false));
+  }
+
   /// Releases timers and connectivity subscriptions.
   void dispose() {
     _disposed = true;
@@ -750,12 +1076,15 @@ class SyncEngine {
   Future<void> _createInitialRemoteSnapshot(
     String deviceId, {
     VlasneBackupEnvelope? prebuilt,
+    bool markFirstTimeIfEmpty = false,
   }) async {
     final VlasneBackupEnvelope envelope = prebuilt ??
         await _backupService.exportEnvelope(
           activeDeviceId: deviceId,
           exportedAt: _clock(),
         );
+    final bool isFirstTime =
+        markFirstTimeIfEmpty && envelope.data.accounts.isEmpty;
     final String jsonText = jsonEncode(envelope.toJson());
     final DriveFileMetadata created =
         await _driveClient.createBackupFile(jsonText);
@@ -779,6 +1108,8 @@ class SyncEngine {
         lastChecksum: envelope.checksum,
         lastSyncedAt: syncedAt,
         hasPendingChanges: false,
+        wasHijacked: false,
+        isFirstTimeSetup: isFirstTime,
         clearRemoteSchemaVersion: true,
         clearMigrationErrorType: true,
         clearErrorMessage: true,
@@ -824,6 +1155,7 @@ class SyncEngine {
         lastChecksum: envelope.checksum,
         lastSyncedAt: syncedAt,
         hasPendingChanges: false,
+        wasHijacked: false,
         clearRemoteSchemaVersion: true,
         clearMigrationErrorType: true,
         clearErrorMessage: true,
@@ -847,6 +1179,7 @@ class SyncEngine {
     _emit(
       _state.copyWith(
         status: SyncStatus.hijacked,
+        wasHijacked: true,
         activeDeviceId: remoteActiveDeviceId,
         driveFileId: driveFileId,
         lastEtag: remoteEtag,

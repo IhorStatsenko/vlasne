@@ -17,6 +17,7 @@ _UserSettingsModel _$UserSettingsModelFromJson(Map<String, dynamic> json) =>
       fxRateSource:
           $enumDecodeNullable(_$FxRateSourceEnumMap, json['fxRateSource']) ??
           FxRateSource.nbu,
+      showWelcomeModal: json['showWelcomeModal'] as bool? ?? true,
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
 
@@ -25,6 +26,7 @@ Map<String, dynamic> _$UserSettingsModelToJson(_UserSettingsModel instance) =>
       'baseCurrency': _$BaseCurrencyEnumMap[instance.baseCurrency]!,
       'locale': _$AppLocaleEnumMap[instance.locale]!,
       'fxRateSource': _$FxRateSourceEnumMap[instance.fxRateSource]!,
+      'showWelcomeModal': instance.showWelcomeModal,
       'updatedAt': instance.updatedAt.toIso8601String(),
     };
 

@@ -10,6 +10,7 @@ import '../../../core/utils/decimal_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../sync/providers/sync_providers.dart';
 import '../models/fx_rate_models.dart';
 import '../providers/fx_rates_providers.dart';
 
@@ -77,7 +78,10 @@ class CurrencyRatesCard extends ConsumerWidget {
                     key: ValueKey<String>('fx_source_${source.wireValue}'),
                     label: Text(VlasneFormatters.fxSourceLabel(l10n, source)),
                     selected: isSelected,
-                    onSelected: (_) => controller.selectSource(source),
+                    onSelected: (_) async {
+                      await controller.selectSource(source);
+                      ref.read(syncControllerProvider.notifier).schedulePush();
+                    },
                   );
                 })
                 .toList(growable: false),

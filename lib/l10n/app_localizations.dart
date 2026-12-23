@@ -1096,6 +1096,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid JSON backup file format.'**
   String get syncErrorInvalidJson;
+
+  /// Error shown when a user attempts a mutation while offline
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are disabled in offline read-only mode. Connect to the internet to continue.'**
+  String get syncWriteBlockedOffline;
+
+  /// Error shown when a user attempts a mutation while the session is hijacked
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are disabled because another device took over the active session. Reconnect to continue.'**
+  String get syncWriteBlockedHijacked;
+
+  /// Error shown when a user attempts a mutation while remote schema version is newer
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are disabled because the remote backup requires a newer app version.'**
+  String get syncWriteBlockedNeedsUpdate;
+
+  /// Title/label to edit an existing income, expense, or adjustment transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Operation'**
+  String get editOperationAction;
+
+  /// Title/label to edit an existing paired transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Transfer'**
+  String get editTransferAction;
+
+  /// Action label to delete an item
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// Confirmation dialog title for deleting a transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction?'**
+  String get deleteTransactionTitle;
+
+  /// Confirmation dialog body for deleting a transaction
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove the transaction and recalculate the account balance.'**
+  String get deleteTransactionBody;
+
+  /// Confirmation dialog title for deleting a paired transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Delete paired transfer?'**
+  String get deleteTransferTitle;
+
+  /// Confirmation dialog body for deleting a paired transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Both linked transfer entries will be deleted and both account balances will be updated.'**
+  String get deleteTransferBody;
+
+  /// Empty state text inside the Upcoming Cash Flow dashboard card
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming planned payments yet.'**
+  String get noUpcomingCashFlow;
+
+  /// Empty state text inside the Recent Operations dashboard card
+  ///
+  /// In en, this message translates to:
+  /// **'No operations recorded yet.'**
+  String get noRecentOperations;
+
+  /// Title of the Settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Subtitle on the Settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences, exchange rates, appearance, and cloud sync.'**
+  String get settingsSubtitle;
+
+  /// Section title for general preferences in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsPreferencesTitle;
+
+  /// Label for language selector
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageLabel;
+
+  /// Native label for Ukrainian language option
+  ///
+  /// In en, this message translates to:
+  /// **'Українська'**
+  String get settingsLanguageUk;
+
+  /// Native label for English language option
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEn;
+
+  /// Label for base currency selector
+  ///
+  /// In en, this message translates to:
+  /// **'Base currency'**
+  String get settingsBaseCurrencyLabel;
+
+  /// Label for FX rate provider selector
+  ///
+  /// In en, this message translates to:
+  /// **'FX rate source'**
+  String get settingsFxSourceLabel;
+
+  /// Label for theme mode selector
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsThemeLabel;
+
+  /// Title displayed on the first-time setup Welcome screen
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Vlasne'**
+  String get welcomeTitle;
+
+  /// Subtitle displayed on the first-time setup Welcome screen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language and base currency before tracking your finances across UAH, USD, and EUR.'**
+  String get welcomeSubtitle;
+
+  /// Primary CTA button on the Welcome screen to add the first liquid account
+  ///
+  /// In en, this message translates to:
+  /// **'Create First Account'**
+  String get welcomeCreateFirstAccountAction;
+
+  /// Secondary CTA button on the Welcome screen to proceed straight to the dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Dashboard'**
+  String get welcomeGoToDashboardAction;
+
+  /// Helper hint below onboarding selectors on the Welcome screen
+  ///
+  /// In en, this message translates to:
+  /// **'You can change these preferences anytime in Settings.'**
+  String get welcomeReadyHint;
+
+  /// Short privacy-first description inside WelcomeModal
+  ///
+  /// In en, this message translates to:
+  /// **'Vlasne helps you monitor all your personal assets in one place — from cash and cards to deposits, government bonds (OVDP), stocks, and crypto. All data is stored locally on your device and synced directly to the hidden appDataFolder of your Google Drive. The developer never has access to your financial records.'**
+  String get authWelcomeDescription;
+
+  /// Link label opening the internal Privacy Policy modal
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyPolicyLink;
+
+  /// Title of the internal Privacy Policy modal
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyPolicyTitle;
+
+  /// Single dismiss button label inside the Privacy Policy modal
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get authPrivacyPolicyGotIt;
+
+  /// Full localized Privacy Policy text from docs/modules/00_03_cloud_accounts_and_security.md
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy for Vlasne (Власне)\n\nEffective Date: [YYYY-MM-DD]\n\nVlasne is built on the Zero-Backend Privacy principle: the developer operates no backend servers to store, read, or process your personal financial data.\n\n1. Data We Do Not Collect\nThe developer does not collect, store on developer servers, or sell your account balances, transactions, assets, deposits, loans, government bonds (OVDP), investments, or cash flow plans. The application contains no advertising trackers or user profiling SDKs.\n\n2. Local Storage and Google Drive Sync (appDataFolder)\n• All your financial records are stored locally on your device (in local SQLite / browser storage).\n• To synchronize data across your devices, Vlasne connects directly to your personal Google Drive using the Google Drive API with the minimal, non-sensitive scope https://www.googleapis.com/auth/drive.appdata.\n• This scope grants access exclusively to the hidden application-specific folder (appDataFolder) to read and write your backup snapshot (vlasne_backup_v1.json). Vlasne cannot view, read, modify, or delete any other files or folders in your Google Drive.\n• All synchronization traffic travels directly between your device and Google servers over HTTPS without passing through any developer backend.\n\n3. Public Market Quotes and Exchange Rates\n• To display public currency exchange rates (NBU, Monobank, PrivatBank), government bond catalogs, and public stock or cryptocurrency quotes, the app queries open public APIs.\n• In the web version (Flutter Web), these public requests may be routed through a stateless CORS proxy hosted on Cloudflare Workers. Only anonymous public ticker and currency queries pass through this proxy; no personal data, financial records, or Google OAuth tokens are ever transmitted through or logged by the proxy.\n\n4. Data Deletion and User Control\n• You can export your data to a local .json file, clear local app storage, or revoke Google Drive access at any time via your Google Account Permissions settings (https://myaccount.google.com/permissions).\n\n5. Contact\nFor privacy-related inquiries, contact: support.vlasne@gmail.com.'**
+  String get authPrivacyPolicyBody;
+
+  /// Checkbox label inside WelcomeModal to suppress it on startup
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t show on startup'**
+  String get authDontShowOnStartup;
+
+  /// Primary button in WelcomeModal transitioning to LoginModal
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get authContinueAction;
+
+  /// Secondary button in WelcomeModal closing the app on mobile
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get authExitAction;
+
+  /// Title inside LoginModal
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Vlasne'**
+  String get authLoginTitle;
+
+  /// Subtitle inside LoginModal when no hijack occurred
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to securely sync and access your data in Google Drive.'**
+  String get authLoginSubtitle;
+
+  /// Helper link below the Sign in with Google button
+  ///
+  /// In en, this message translates to:
+  /// **'No Google account? Create one'**
+  String get authLoginNoAccountLink;
+
+  /// Warning message shown inside LoginModal only when the session was hijacked
+  ///
+  /// In en, this message translates to:
+  /// **'Session is active on another device. Please sign in again to continue.'**
+  String get authLoginHijackedMessage;
+
+  /// Offline notice displayed inside LoginModal when sign-in is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check your connection to sign in'**
+  String get authLoginOfflineMessage;
+
+  /// Tooltip/label for the retry connectivity button inside LoginModal
+  ///
+  /// In en, this message translates to:
+  /// **'Check connection'**
+  String get authCheckConnectionAction;
+
+  /// Title of the prompt modal shown after very first Google sign-in creates a new Drive DB
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to create your first account?'**
+  String get authFirstAccountPromptTitle;
+
+  /// Body description of the first-time account creation prompt modal
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup file has been created in Google Drive. Add your first account now or continue to the dashboard.'**
+  String get authFirstAccountPromptBody;
+
+  /// Toggle switch label in Settings controlling user_settings.showWelcomeModal
+  ///
+  /// In en, this message translates to:
+  /// **'Show welcome modal on startup'**
+  String get settingsShowWelcomeModalLabel;
 }
 
 class _AppLocalizationsDelegate

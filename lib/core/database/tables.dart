@@ -381,6 +381,9 @@ class UserSettings extends Table {
       .withDefault(const Constant('nbu'))
       .map(const FxRateSourceConverter())();
 
+  BoolColumn get showWelcomeModal =>
+      boolean().withDefault(const Constant(true))();
+
   TextColumn get updatedAt =>
       text().map(const UtcDateTimeTextConverter())();
 

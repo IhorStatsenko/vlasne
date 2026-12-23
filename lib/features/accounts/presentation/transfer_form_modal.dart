@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_colors.dart';
 import '../../../core/theme/vlasne_typography.dart';
@@ -9,30 +10,44 @@ import '../../../core/utils/decimal_utils.dart';
 import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/widgets/adaptive_form_modal.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../dashboard/presentation/dashboard_state_provider.dart';
+import '../../fx_rates/providers/fx_rates_providers.dart';
+import '../../sync/models/backup_envelope.dart';
+import '../../sync/widgets/sync_error_formatter.dart';
+import '../../transactions/providers/transactions_providers.dart';
 import '../domain/account_models.dart';
-import 'accounts_state_provider.dart';
+import 'accounts_providers.dart';
 
-/// Opens an adaptive modal form for creating a paired (same-currency or
-/// multicurrency) transfer between two active accounts.
+/// Opens an adaptive modal form for creating or editing a paired (same-currency
+/// or multicurrency) transfer between two active accounts.
 Future<void> showTransferFormModal(
   BuildContext context, {
   String? initialSourceAccountId,
+  TransactionModel? existingOutLeg,
+  TransactionModel? existingInLeg,
 }) {
   final l10n = AppLocalizations.of(context)!;
+  final isEditing = existingOutLeg != null && existingInLeg != null;
   return showAdaptiveFormModal<void>(
     context: context,
-    title: l10n.multicurrencyTransferTitle,
+    title: isEditing ? l10n.editTransferAction : l10n.multicurrencyTransferTitle,
     builder: (_) => _TransferFormBody(
       initialSourceAccountId: initialSourceAccountId,
+      existingOutLeg: existingOutLeg,
+      existingInLeg: existingInLeg,
     ),
   );
 }
 
 class _TransferFormBody extends ConsumerStatefulWidget {
-  const _TransferFormBody({this.initialSourceAccountId});
+  const _TransferFormBody({
+    this.initialSourceAccountId,
+    this.existingOutLeg,
+    this.existingInLeg,
+  });
 
   final String? initialSourceAccountId;
+  final TransactionModel? existingOutLeg;
+  final TransactionModel? existingInLeg;
 
   @override
   ConsumerState<_TransferFormBody> createState() => _TransferFormBodyState();
@@ -48,32 +63,58 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
   late final TextEditingController _noteController;
 
   bool _creditManuallyEdited = false;
+  bool _isSaving = false;
+  String? _errorText;
+
+  bool get _isEditing =>
+      widget.existingOutLeg != null && widget.existingInLeg != null;
 
   @override
   void initState() {
     super.initState();
-    final activeAccounts = ref.read(accountsStateProvider).activeAccounts;
-    _sourceId =
-        widget.initialSourceAccountId ??
-        (activeAccounts.isNotEmpty ? activeAccounts.first.id : '');
+    final activeAccounts = ref.read(activeAccountsProvider);
+    final outLeg = widget.existingOutLeg;
+    final inLeg = widget.existingInLeg;
 
-    _destinationId = '';
-    for (final account in activeAccounts) {
-      if (account.id != _sourceId) {
-        _destinationId = account.id;
-        break;
+    if (outLeg != null && inLeg != null) {
+      _sourceId = outLeg.accountId;
+      _destinationId = inLeg.accountId;
+      _debitController = TextEditingController(
+        text: DecimalUtils.toFixedString(outLeg.amount),
+      );
+      _creditController = TextEditingController(
+        text: DecimalUtils.toFixedString(inLeg.amount),
+      );
+      _feeController = TextEditingController(
+        text: outLeg.feeAmount == null
+            ? ''
+            : DecimalUtils.toFixedString(outLeg.feeAmount!),
+      );
+      _noteController = TextEditingController(text: outLeg.note ?? '');
+      _creditManuallyEdited = true;
+    } else {
+      _sourceId =
+          widget.initialSourceAccountId ??
+          (activeAccounts.isNotEmpty ? activeAccounts.first.id : '');
+
+      _destinationId = '';
+      for (final account in activeAccounts) {
+        if (account.id != _sourceId) {
+          _destinationId = account.id;
+          break;
+        }
       }
-    }
-    if (_destinationId.isEmpty && activeAccounts.isNotEmpty) {
-      _destinationId = activeAccounts.first.id;
-    }
+      if (_destinationId.isEmpty && activeAccounts.isNotEmpty) {
+        _destinationId = activeAccounts.first.id;
+      }
 
-    _debitController = TextEditingController(text: '500.00');
-    _creditController = TextEditingController();
-    _feeController = TextEditingController();
-    _noteController = TextEditingController();
+      _debitController = TextEditingController(text: '500.00');
+      _creditController = TextEditingController();
+      _feeController = TextEditingController();
+      _noteController = TextEditingController();
 
-    _syncCreditFromDebit();
+      _syncCreditFromDebit();
+    }
   }
 
   @override
@@ -86,9 +127,8 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
   }
 
   void _syncCreditFromDebit() {
-    final accountsState = ref.read(accountsStateProvider);
-    final source = accountsState.findAccountById(_sourceId);
-    final destination = accountsState.findAccountById(_destinationId);
+    final source = ref.read(accountByIdProvider(_sourceId));
+    final destination = ref.read(accountByIdProvider(_destinationId));
     if (source == null || destination == null) return;
 
     final debit = DecimalUtils.tryParseUserInput(_debitController.text);
@@ -100,15 +140,19 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
     }
 
     if (!_creditManuallyEdited) {
-      final dashboard = ref.read(dashboardStateProvider);
-      final converted = FxConversionUtils.convert(
-        amount: debit,
-        fromCurrency: source.currencyCode,
-        toCurrency: destination.currencyCode,
-        usdToUah: dashboard.usdToUah,
-        eurToUah: dashboard.eurToUah,
-      );
-      _creditController.text = DecimalUtils.toFixedString(converted);
+      final converter = ref.read(fxConverterProvider);
+      if (converter != null) {
+        final converted = FxConversionUtils.convert(
+          amount: debit,
+          fromCurrency: source.currencyCode,
+          toCurrency: destination.currencyCode,
+          usdToUah: converter.usdToUah,
+          eurToUah: converter.eurToUah,
+        );
+        _creditController.text = DecimalUtils.toFixedString(converted);
+      } else {
+        _creditController.text = DecimalUtils.toFixedString(debit);
+      }
     }
   }
 
@@ -117,14 +161,21 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = context.vlasneColors;
-    final accountsState = ref.watch(accountsStateProvider);
-    final activeAccounts = accountsState.activeAccounts;
-    final source = accountsState.findAccountById(_sourceId);
-    final destination = accountsState.findAccountById(_destinationId);
+    final activeAccounts = ref.watch(activeAccountsProvider);
+    final source = ref.watch(accountByIdProvider(_sourceId));
+    final destination = ref.watch(accountByIdProvider(_destinationId));
 
     if (activeAccounts.length < 2 || source == null || destination == null) {
       return Text(l10n.noActiveAccounts);
     }
+
+    final dropdownAccounts = <AccountModel>[
+      ...activeAccounts,
+      if (!activeAccounts.any((a) => a.id == source.id)) source,
+      if (!activeAccounts.any((a) => a.id == destination.id) &&
+          destination.id != source.id)
+        destination,
+    ];
 
     final isSameCurrency = source.currencyCode == destination.currencyCode;
     final debitAmount = DecimalUtils.tryParseUserInput(_debitController.text);
@@ -152,6 +203,22 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (_errorText != null) ...<Widget>[
+            Container(
+              padding: const EdgeInsets.all(VlasneSpacing.sm),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(VlasneRadii.badge),
+              ),
+              child: Text(
+                _errorText!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onErrorContainer,
+                ),
+              ),
+            ),
+            const SizedBox(height: VlasneSpacing.md),
+          ],
           Text(
             l10n.multicurrencyTransferSubtitle,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -164,7 +231,7 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
             initialValue: _sourceId,
             isExpanded: true,
             decoration: InputDecoration(labelText: l10n.sourceAccountLabel),
-            items: activeAccounts
+            items: dropdownAccounts
                 .map(
                   (AccountModel account) => DropdownMenuItem<String>(
                     value: account.id,
@@ -192,7 +259,7 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
             decoration: InputDecoration(
               labelText: l10n.destinationAccountLabel,
             ),
-            items: activeAccounts
+            items: dropdownAccounts
                 .map(
                   (AccountModel account) => DropdownMenuItem<String>(
                     value: account.id,
@@ -357,13 +424,15 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
               OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
                 child: Text(l10n.cancelAction),
               ),
               const SizedBox(width: VlasneSpacing.sm),
               FilledButton(
                 key: const ValueKey<String>('transfer_save_button'),
-                onPressed: () => _submit(source, destination),
+                onPressed: _isSaving
+                    ? null
+                    : () => _submit(source, destination),
                 child: Text(l10n.saveAction),
               ),
             ],
@@ -373,41 +442,61 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
     );
   }
 
-  void _submit(AccountModel source, AccountModel destination) {
+  Future<void> _submit(AccountModel source, AccountModel destination) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final l10n = AppLocalizations.of(context)!;
 
-    final debit = DecimalUtils.tryParseUserInput(_debitController.text)!;
-    final credit = DecimalUtils.tryParseUserInput(_creditController.text)!;
-    final fee = _feeController.text.trim().isEmpty
-        ? null
-        : DecimalUtils.tryParseUserInput(_feeController.text);
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
 
-    final dashboard = ref.read(dashboardStateProvider);
-    final sourceFx = FxConversionUtils.rateToUah(
-      currencyCode: source.currencyCode,
-      usdToUah: dashboard.usdToUah,
-      eurToUah: dashboard.eurToUah,
-    );
-    final destFx = FxConversionUtils.rateToUah(
-      currencyCode: destination.currencyCode,
-      usdToUah: dashboard.usdToUah,
-      eurToUah: dashboard.eurToUah,
-    );
+    try {
+      final debit = DecimalUtils.tryParseUserInput(_debitController.text)!;
+      final credit = DecimalUtils.tryParseUserInput(_creditController.text)!;
+      final fee = _feeController.text.trim().isEmpty
+          ? null
+          : DecimalUtils.tryParseUserInput(_feeController.text);
+      final baseCurrency = ref.read(baseCurrencyProvider);
+      final controller = ref.read(transactionsControllerProvider.notifier);
 
-    ref
-        .read(accountsStateProvider.notifier)
-        .createTransfer(
+      if (_isEditing) {
+        await controller.updateTransfer(
+          transferGroupId: widget.existingOutLeg!.transferGroupId!,
           sourceAccountId: source.id,
           destinationAccountId: destination.id,
           debitAmount: debit,
           creditAmount: credit,
           feeAmount: fee,
-          sourceFxRateSnapshot: sourceFx,
-          destinationFxRateSnapshot: destFx,
-          baseCurrencyCode: dashboard.baseCurrency.code,
+          baseCurrencyCode: baseCurrency.code,
           note: _noteController.text,
         );
+      } else {
+        await controller.createTransfer(
+          sourceAccountId: source.id,
+          destinationAccountId: destination.id,
+          debitAmount: debit,
+          creditAmount: credit,
+          feeAmount: fee,
+          baseCurrencyCode: baseCurrency.code,
+          note: _noteController.text,
+        );
+      }
 
-    Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (error is SyncWriteBlockedException &&
+          error.status == SyncStatus.hijacked) {
+        return;
+      }
+      if (mounted) {
+        setState(() {
+          _errorText = localizeSyncMutationError(l10n, error);
+          _isSaving = false;
+        });
+      }
+    }
   }
 }

@@ -3,16 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/enums.dart';
+import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_typography.dart';
 import '../../../core/utils/decimal_utils.dart';
-import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/widgets/adaptive_form_modal.dart';
 import '../../../core/widgets/money_amount_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../dashboard/presentation/dashboard_state_provider.dart';
+import '../../sync/models/backup_envelope.dart';
+import '../../sync/widgets/sync_error_formatter.dart';
+import '../../transactions/providers/transactions_providers.dart';
 import '../domain/account_models.dart';
-import 'accounts_state_provider.dart';
+import 'accounts_providers.dart';
 
 /// Operation modes supported by the operation / balance adjustment modal.
 enum OperationFormMode {
@@ -21,23 +23,35 @@ enum OperationFormMode {
   balanceAdjustment,
 }
 
-/// Opens an adaptive modal form to record an income, expense, or balance
-/// adjustment on an account.
+/// Opens an adaptive modal form to record or edit an income, expense, or
+/// balance adjustment on an account.
 Future<void> showTransactionFormModal(
   BuildContext context, {
   String? accountId,
   OperationFormMode initialMode = OperationFormMode.expense,
+  TransactionModel? existing,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  final title = initialMode == OperationFormMode.balanceAdjustment
-      ? l10n.adjustBalanceAction
-      : l10n.addOperationAction;
+  final title = existing != null
+      ? l10n.editOperationAction
+      : (initialMode == OperationFormMode.balanceAdjustment
+            ? l10n.adjustBalanceAction
+            : l10n.addOperationAction);
   return showAdaptiveFormModal<void>(
     context: context,
     title: title,
     builder: (_) => _TransactionFormBody(
-      initialAccountId: accountId,
-      initialMode: initialMode,
+      initialAccountId: existing?.accountId ?? accountId,
+      initialMode: existing == null
+          ? initialMode
+          : switch (existing.type) {
+              TransactionType.income => OperationFormMode.income,
+              TransactionType.expense => OperationFormMode.expense,
+              TransactionType.balanceAdjustment =>
+                OperationFormMode.balanceAdjustment,
+              _ => initialMode,
+            },
+      existing: existing,
     ),
   );
 }
@@ -46,10 +60,12 @@ class _TransactionFormBody extends ConsumerStatefulWidget {
   const _TransactionFormBody({
     this.initialAccountId,
     required this.initialMode,
+    this.existing,
   });
 
   final String? initialAccountId;
   final OperationFormMode initialMode;
+  final TransactionModel? existing;
 
   @override
   ConsumerState<_TransactionFormBody> createState() =>
@@ -63,26 +79,38 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
   late final TextEditingController _amountController;
   late final TextEditingController _categoryController;
   late final TextEditingController _noteController;
+  bool _isSaving = false;
+  String? _errorText;
+
+  bool get _isEditing => widget.existing != null;
 
   @override
   void initState() {
     super.initState();
+    final existing = widget.existing;
     _mode = widget.initialMode;
-    final accountsState = ref.read(accountsStateProvider);
-    final activeAccounts = accountsState.activeAccounts;
+
+    final activeAccounts = ref.read(activeAccountsProvider);
     _selectedAccountId =
         widget.initialAccountId ??
         (activeAccounts.isNotEmpty ? activeAccounts.first.id : '');
 
-    final initialAccount = accountsState.findAccountById(_selectedAccountId);
-    _amountController = TextEditingController(
-      text: _mode == OperationFormMode.balanceAdjustment &&
-              initialAccount != null
-          ? DecimalUtils.toFixedString(initialAccount.balance)
-          : '',
+    final initialAccount = ref.read(accountByIdProvider(_selectedAccountId));
+    String initialAmountText = '';
+    if (existing != null) {
+      initialAmountText = _mode == OperationFormMode.balanceAdjustment
+          ? DecimalUtils.toFixedString(existing.signedDelta)
+          : DecimalUtils.toFixedString(existing.amount);
+    } else if (_mode == OperationFormMode.balanceAdjustment &&
+        initialAccount != null) {
+      initialAmountText = DecimalUtils.toFixedString(initialAccount.balance);
+    }
+
+    _amountController = TextEditingController(text: initialAmountText);
+    _categoryController = TextEditingController(
+      text: existing?.categoryKey ?? '',
     );
-    _categoryController = TextEditingController();
-    _noteController = TextEditingController();
+    _noteController = TextEditingController(text: existing?.note ?? '');
   }
 
   @override
@@ -97,9 +125,9 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final accountsState = ref.watch(accountsStateProvider);
-    final activeAccounts = accountsState.activeAccounts;
-    final selectedAccount = accountsState.findAccountById(_selectedAccountId);
+    final colorScheme = theme.colorScheme;
+    final activeAccounts = ref.watch(activeAccountsProvider);
+    final selectedAccount = ref.watch(accountByIdProvider(_selectedAccountId));
 
     if (selectedAccount == null) {
       return Text(l10n.noActiveAccounts);
@@ -107,12 +135,14 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
 
     final parsedInput = DecimalUtils.tryParseUserInput(_amountController.text);
     final deltaPreview =
-        _mode == OperationFormMode.balanceAdjustment && parsedInput != null
-            ? DecimalUtils.subtract(
-                DecimalUtils.round(parsedInput),
-                selectedAccount.balance,
-              )
-            : null;
+        !_isEditing &&
+            _mode == OperationFormMode.balanceAdjustment &&
+            parsedInput != null
+        ? DecimalUtils.subtract(
+            DecimalUtils.round(parsedInput),
+            selectedAccount.balance,
+          )
+        : null;
 
     return Form(
       key: _formKey,
@@ -120,6 +150,22 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (_errorText != null) ...<Widget>[
+            Container(
+              padding: const EdgeInsets.all(VlasneSpacing.sm),
+              decoration: BoxDecoration(
+                color: colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(VlasneRadii.badge),
+              ),
+              child: Text(
+                _errorText!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onErrorContainer,
+                ),
+              ),
+            ),
+            const SizedBox(height: VlasneSpacing.md),
+          ],
           SegmentedButton<OperationFormMode>(
             key: const ValueKey<String>('operation_mode_selector'),
             segments: <ButtonSegment<OperationFormMode>>[
@@ -141,18 +187,20 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
               final next = selection.first;
               setState(() {
                 _mode = next;
-                if (next == OperationFormMode.balanceAdjustment) {
-                  _amountController.text = DecimalUtils.toFixedString(
-                    selectedAccount.balance,
-                  );
-                } else {
-                  _amountController.clear();
+                if (!_isEditing) {
+                  if (next == OperationFormMode.balanceAdjustment) {
+                    _amountController.text = DecimalUtils.toFixedString(
+                      selectedAccount.balance,
+                    );
+                  } else {
+                    _amountController.clear();
+                  }
                 }
               });
             },
           ),
           const SizedBox(height: VlasneSpacing.md),
-          if (widget.initialAccountId == null) ...<Widget>[
+          if (widget.initialAccountId == null || _isEditing) ...<Widget>[
             DropdownButtonFormField<String>(
               key: const ValueKey<String>('operation_account_dropdown'),
               initialValue: _selectedAccountId,
@@ -171,10 +219,11 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
                   .toList(growable: false),
               onChanged: (String? value) {
                 if (value == null) return;
-                final nextAccount = accountsState.findAccountById(value);
+                final nextAccount = ref.read(accountByIdProvider(value));
                 setState(() {
                   _selectedAccountId = value;
-                  if (_mode == OperationFormMode.balanceAdjustment &&
+                  if (!_isEditing &&
+                      _mode == OperationFormMode.balanceAdjustment &&
                       nextAccount != null) {
                     _amountController.text = DecimalUtils.toFixedString(
                       nextAccount.balance,
@@ -185,11 +234,11 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
             ),
             const SizedBox(height: VlasneSpacing.md),
           ],
-          if (_mode == OperationFormMode.balanceAdjustment) ...<Widget>[
+          if (!_isEditing && _mode == OperationFormMode.balanceAdjustment) ...<Widget>[
             Container(
               padding: const EdgeInsets.all(VlasneSpacing.md),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerLow,
+                color: colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(VlasneRadii.input),
               ),
               child: Row(
@@ -198,7 +247,7 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
                   Text(
                     l10n.currentBalanceLabel,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                   MoneyAmountText(
@@ -218,7 +267,8 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
               signed: _mode == OperationFormMode.balanceAdjustment,
             ),
             decoration: InputDecoration(
-              labelText: _mode == OperationFormMode.balanceAdjustment
+              labelText:
+                  !_isEditing && _mode == OperationFormMode.balanceAdjustment
                   ? l10n.newBalanceLabel
                   : l10n.amountLabel,
               suffixText: selectedAccount.currencyCode,
@@ -230,8 +280,12 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
                 return l10n.validationInvalidNumber;
               }
               if (_mode == OperationFormMode.balanceAdjustment) {
-                if (DecimalUtils.round(parsed) == selectedAccount.balance) {
+                if (!_isEditing &&
+                    DecimalUtils.round(parsed) == selectedAccount.balance) {
                   return l10n.validationSameAdjustment;
+                }
+                if (_isEditing && parsed == Decimal.zero) {
+                  return l10n.validationPositiveAmount;
                 }
                 return null;
               }
@@ -249,7 +303,7 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
                 Text(
                   l10n.deltaPreviewLabel,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 MoneyAmountText(
@@ -283,13 +337,13 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
               OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
                 child: Text(l10n.cancelAction),
               ),
               const SizedBox(width: VlasneSpacing.sm),
               FilledButton(
                 key: const ValueKey<String>('operation_save_button'),
-                onPressed: () => _submit(selectedAccount),
+                onPressed: _isSaving ? null : () => _submit(selectedAccount),
                 child: Text(l10n.saveAction),
               ),
             ],
@@ -299,40 +353,74 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
     );
   }
 
-  void _submit(AccountModel selectedAccount) {
+  Future<void> _submit(AccountModel selectedAccount) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final l10n = AppLocalizations.of(context)!;
 
-    final amount = DecimalUtils.tryParseUserInput(_amountController.text)!;
-    final dashboard = ref.read(dashboardStateProvider);
-    final fxSnapshot = FxConversionUtils.rateToUah(
-      currencyCode: selectedAccount.currencyCode,
-      usdToUah: dashboard.usdToUah,
-      eurToUah: dashboard.eurToUah,
-    );
-    final notifier = ref.read(accountsStateProvider.notifier);
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
 
-    if (_mode == OperationFormMode.balanceAdjustment) {
-      notifier.adjustBalance(
-        accountId: selectedAccount.id,
-        targetBalance: amount,
-        fxRateSnapshot: fxSnapshot,
-        baseCurrencyCode: dashboard.baseCurrency.code,
-        note: _noteController.text,
-      );
-    } else {
-      notifier.addOperation(
-        accountId: selectedAccount.id,
-        type: _mode == OperationFormMode.income
-            ? TransactionType.income
-            : TransactionType.expense,
-        amount: amount,
-        fxRateSnapshot: fxSnapshot,
-        baseCurrencyCode: dashboard.baseCurrency.code,
-        categoryKey: _categoryController.text,
-        note: _noteController.text,
-      );
+    try {
+      final amount = DecimalUtils.tryParseUserInput(_amountController.text)!;
+      final baseCurrency = ref.read(baseCurrencyProvider);
+      final controller = ref.read(transactionsControllerProvider.notifier);
+      final existing = widget.existing;
+
+      if (existing != null) {
+        final type = switch (_mode) {
+          OperationFormMode.income => TransactionType.income,
+          OperationFormMode.expense => TransactionType.expense,
+          OperationFormMode.balanceAdjustment =>
+            TransactionType.balanceAdjustment,
+        };
+        await controller.updateTransaction(
+          transactionId: existing.id,
+          accountId: selectedAccount.id,
+          type: type,
+          amount: amount.abs(),
+          baseCurrencyCode: baseCurrency.code,
+          categoryKey: _categoryController.text,
+          note: _noteController.text,
+          isNegativeAdjustment:
+              _mode == OperationFormMode.balanceAdjustment &&
+              amount < Decimal.zero,
+        );
+      } else if (_mode == OperationFormMode.balanceAdjustment) {
+        await controller.createBalanceAdjustment(
+          accountId: selectedAccount.id,
+          targetBalance: amount,
+          baseCurrencyCode: baseCurrency.code,
+          note: _noteController.text,
+        );
+      } else {
+        await controller.createTransaction(
+          accountId: selectedAccount.id,
+          type: _mode == OperationFormMode.income
+              ? TransactionType.income
+              : TransactionType.expense,
+          amount: amount,
+          baseCurrencyCode: baseCurrency.code,
+          categoryKey: _categoryController.text,
+          note: _noteController.text,
+        );
+      }
+
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (error is SyncWriteBlockedException &&
+          error.status == SyncStatus.hijacked) {
+        return;
+      }
+      if (mounted) {
+        setState(() {
+          _errorText = localizeSyncMutationError(l10n, error);
+          _isSaving = false;
+        });
+      }
     }
-
-    Navigator.of(context).pop();
   }
 }

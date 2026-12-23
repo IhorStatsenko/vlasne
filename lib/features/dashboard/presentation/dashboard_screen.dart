@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/enums.dart';
+import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_colors.dart';
 import '../../../core/theme/vlasne_typography.dart';
@@ -10,10 +11,10 @@ import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../auth_drive/widgets/drive_debug_card.dart';
 import '../../cash_flow/domain/cash_flow_models.dart';
 import '../../fx_rates/providers/fx_rates_providers.dart';
 import '../../fx_rates/widgets/currency_rates_card.dart';
+import '../../sync/providers/sync_providers.dart';
 import 'dashboard_state_provider.dart';
 
 /// Main Net Worth & Cash Flow dashboard screen (Module 02_02).
@@ -63,12 +64,13 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final dashboard = ref.watch(dashboardStateProvider);
+    final baseCurrency = ref.watch(baseCurrencyProvider);
     final summary = ref.watch(dashboardSummaryProvider);
     final notifier = ref.read(dashboardStateProvider.notifier);
     final fxNotifier = ref.read(fxRatesControllerProvider.notifier);
     final fxConverter = ref.watch(fxConverterProvider);
-    final usdToUah = fxConverter?.usdToUah ?? dashboard.usdToUah;
-    final eurToUah = fxConverter?.eurToUah ?? dashboard.eurToUah;
+    final usdToUah = fxConverter?.usdToUah ?? Decimal.one;
+    final eurToUah = fxConverter?.eurToUah ?? Decimal.one;
     final isExpanded =
         MediaQuery.sizeOf(context).width >= VlasneBreakpoints.expanded;
 
@@ -76,17 +78,23 @@ class DashboardScreen extends ConsumerWidget {
       await fxNotifier.refresh(force: true);
     }
 
+    Future<void> selectBaseCurrency(BaseCurrency currency) async {
+      if (currency == baseCurrency) return;
+      await ref.read(userSettingsProvider.notifier).updateBaseCurrency(currency);
+      ref.read(syncControllerProvider.notifier).schedulePush();
+    }
+
     final heroCard = _NetWorthHeroCard(
       key: const ValueKey<String>('dashboard_hero_card'),
-      dashboard: dashboard,
+      baseCurrency: baseCurrency,
       summary: summary,
-      onBaseCurrencySelected: notifier.setBaseCurrency,
+      onBaseCurrencySelected: selectBaseCurrency,
       onOpenFilter: () => _showAssetFilterModal(context),
     );
 
     final capitalCard = _CapitalStructureCard(
       key: const ValueKey<String>('dashboard_capital_card'),
-      baseCurrency: dashboard.baseCurrency,
+      baseCurrency: baseCurrency,
       secondaryCurrencyCode: summary.secondaryCurrencyCode,
       breakdown: summary.breakdown,
     );
@@ -98,7 +106,7 @@ class DashboardScreen extends ConsumerWidget {
     final upcomingCard = _UpcomingCashFlowCard(
       key: const ValueKey<String>('dashboard_upcoming_card'),
       events: dashboard.upcomingCashFlow,
-      baseCurrency: dashboard.baseCurrency,
+      baseCurrency: baseCurrency,
       usdToUah: usdToUah,
       eurToUah: eurToUah,
       onConfirm: notifier.confirmCashFlowEvent,
@@ -108,7 +116,7 @@ class DashboardScreen extends ConsumerWidget {
     final recentCard = _RecentOperationsCard(
       key: const ValueKey<String>('dashboard_recent_card'),
       operations: summary.recentOperations,
-      baseCurrency: dashboard.baseCurrency,
+      baseCurrency: baseCurrency,
       usdToUah: usdToUah,
       eurToUah: eurToUah,
       onViewAll: () => onDestinationSelected(1),
@@ -154,10 +162,6 @@ class DashboardScreen extends ConsumerWidget {
                     first: upcomingCard,
                     second: recentCard,
                   ),
-                  const SizedBox(height: VlasneSpacing.xl),
-                  const DriveDebugCard(
-                    key: ValueKey<String>('dashboard_drive_debug_card'),
-                  ),
                 ] else ...<Widget>[
                   // Mobile order: Hero -> Capital Structure -> Upcoming ->
                   // Recent Operations -> Currency Rates strictly at bottom.
@@ -170,10 +174,6 @@ class DashboardScreen extends ConsumerWidget {
                   recentCard,
                   const SizedBox(height: VlasneSpacing.lg),
                   ratesCard,
-                  const SizedBox(height: VlasneSpacing.lg),
-                  const DriveDebugCard(
-                    key: ValueKey<String>('dashboard_drive_debug_card'),
-                  ),
                 ],
               ],
             ),
@@ -308,13 +308,13 @@ class _DashboardHeader extends StatelessWidget {
 class _NetWorthHeroCard extends StatelessWidget {
   const _NetWorthHeroCard({
     super.key,
-    required this.dashboard,
+    required this.baseCurrency,
     required this.summary,
     required this.onBaseCurrencySelected,
     required this.onOpenFilter,
   });
 
-  final DashboardState dashboard;
+  final BaseCurrency baseCurrency;
   final DashboardSummary summary;
   final ValueChanged<BaseCurrency> onBaseCurrencySelected;
   final VoidCallback onOpenFilter;
@@ -393,7 +393,7 @@ class _NetWorthHeroCard extends StatelessWidget {
                   ),
                 ),
                 _CurrencyPillSwitcher(
-                  selected: dashboard.baseCurrency,
+                  selected: baseCurrency,
                   onSelected: onBaseCurrencySelected,
                 ),
               ],
@@ -408,7 +408,7 @@ class _NetWorthHeroCard extends StatelessWidget {
             const SizedBox(height: VlasneSpacing.xs),
             MoneyAmountText(
               amount: summary.netWorthInBase,
-              currencyCode: dashboard.baseCurrency.code,
+              currencyCode: baseCurrency.code,
               equivalentAmount: summary.equivalentNetWorth,
               equivalentCurrency: summary.secondaryCurrencyCode,
               style: VlasneTypography.netWorthHero(context),
@@ -666,44 +666,55 @@ class _UpcomingCashFlowCard extends StatelessWidget {
         onPressed: onViewAll,
         child: Text(l10n.viewAllAction),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (hasPending) ...<Widget>[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: VlasneSpacing.sm,
-                  vertical: VlasneSpacing.xs,
+      child: events.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: VlasneSpacing.md),
+              child: Text(
+                l10n.noUpcomingCashFlow,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-                decoration: BoxDecoration(
-                  color: colors.pendingContainer,
-                  borderRadius: BorderRadius.circular(VlasneRadii.pill),
-                ),
-                child: Text(
-                  l10n.pendingConfirmationBadge,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colors.pending,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                textAlign: TextAlign.center,
               ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (hasPending) ...<Widget>[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: VlasneSpacing.sm,
+                        vertical: VlasneSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.pendingContainer,
+                        borderRadius: BorderRadius.circular(VlasneRadii.pill),
+                      ),
+                      child: Text(
+                        l10n.pendingConfirmationBadge,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.pending,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: VlasneSpacing.sm),
+                ],
+                for (var i = 0; i < events.length; i++) ...<Widget>[
+                  if (i > 0) const SizedBox(height: VlasneSpacing.sm),
+                  _UpcomingCashFlowTile(
+                    event: events[i],
+                    baseCurrency: baseCurrency,
+                    usdToUah: usdToUah,
+                    eurToUah: eurToUah,
+                    onConfirm: onConfirm,
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: VlasneSpacing.sm),
-          ],
-          for (var i = 0; i < events.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(height: VlasneSpacing.sm),
-            _UpcomingCashFlowTile(
-              event: events[i],
-              baseCurrency: baseCurrency,
-              usdToUah: usdToUah,
-              eurToUah: eurToUah,
-              onConfirm: onConfirm,
-            ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -879,23 +890,36 @@ class _RecentOperationsCard extends StatelessWidget {
         onPressed: onViewAll,
         child: Text(l10n.viewAllAction),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (var i = 0; i < operations.length; i++) ...<Widget>[
-            if (i > 0) const Divider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: VlasneSpacing.sm),
-              child: _RecentOperationRow(
-                item: operations[i],
-                baseCurrency: baseCurrency,
-                usdToUah: usdToUah,
-                eurToUah: eurToUah,
+      child: operations.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: VlasneSpacing.md),
+              child: Text(
+                l10n.noRecentOperations,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
               ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (var i = 0; i < operations.length; i++) ...<Widget>[
+                  if (i > 0) const Divider(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: VlasneSpacing.sm,
+                    ),
+                    child: _RecentOperationRow(
+                      item: operations[i],
+                      baseCurrency: baseCurrency,
+                      usdToUah: usdToUah,
+                      eurToUah: eurToUah,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
-        ],
-      ),
     );
   }
 }

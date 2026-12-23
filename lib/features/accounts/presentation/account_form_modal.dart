@@ -8,8 +8,10 @@ import '../../../core/utils/decimal_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/adaptive_form_modal.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../sync/models/backup_envelope.dart';
+import '../../sync/widgets/sync_error_formatter.dart';
 import '../domain/account_models.dart';
-import 'accounts_state_provider.dart';
+import 'accounts_providers.dart';
 
 /// Opens an adaptive modal form to create a new account or edit [existing].
 Future<void> showAccountFormModal(
@@ -40,8 +42,14 @@ class _AccountFormBodyState extends ConsumerState<_AccountFormBody> {
   late AccountType _accountType;
   late String _currencyCode;
   late bool _includeInNetWorth;
+  bool _isSaving = false;
+  String? _errorText;
 
-  static const List<String> _supportedCurrencies = <String>['UAH', 'USD', 'EUR'];
+  static const List<String> _supportedCurrencies = <String>[
+    'UAH',
+    'USD',
+    'EUR',
+  ];
 
   @override
   void initState() {
@@ -68,6 +76,7 @@ class _AccountFormBodyState extends ConsumerState<_AccountFormBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     final isEditing = widget.existing != null;
 
     return Form(
@@ -76,6 +85,22 @@ class _AccountFormBodyState extends ConsumerState<_AccountFormBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (_errorText != null) ...<Widget>[
+            Container(
+              padding: const EdgeInsets.all(VlasneSpacing.sm),
+              decoration: BoxDecoration(
+                color: colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(VlasneRadii.badge),
+              ),
+              child: Text(
+                _errorText!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onErrorContainer,
+                ),
+              ),
+            ),
+            const SizedBox(height: VlasneSpacing.md),
+          ],
           TextFormField(
             key: const ValueKey<String>('account_name_field'),
             controller: _nameController,
@@ -158,20 +183,21 @@ class _AccountFormBodyState extends ConsumerState<_AccountFormBody> {
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.includeInNetWorthToggle),
             value: _includeInNetWorth,
-            onChanged: (bool value) => setState(() => _includeInNetWorth = value),
+            onChanged: (bool value) =>
+                setState(() => _includeInNetWorth = value),
           ),
           const SizedBox(height: VlasneSpacing.lg),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
               OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
                 child: Text(l10n.cancelAction),
               ),
               const SizedBox(width: VlasneSpacing.sm),
               FilledButton(
                 key: const ValueKey<String>('account_save_button'),
-                onPressed: _submit,
+                onPressed: _isSaving ? null : _submit,
                 child: Text(l10n.saveAction),
               ),
             ],
@@ -181,32 +207,53 @@ class _AccountFormBodyState extends ConsumerState<_AccountFormBody> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final l10n = AppLocalizations.of(context)!;
 
-    final notifier = ref.read(accountsStateProvider.notifier);
-    final existing = widget.existing;
-    if (existing == null) {
-      final balance =
-          DecimalUtils.tryParseUserInput(_balanceController.text) ??
-          Decimal.zero;
-      notifier.createAccount(
-        name: _nameController.text,
-        accountType: _accountType,
-        currencyCode: _currencyCode,
-        balance: balance,
-        includeInNetWorth: _includeInNetWorth,
-      );
-    } else {
-      notifier.updateAccount(
-        accountId: existing.id,
-        name: _nameController.text,
-        accountType: _accountType,
-        currencyCode: _currencyCode,
-        includeInNetWorth: _includeInNetWorth,
-      );
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
+
+    try {
+      final controller = ref.read(accountsControllerProvider.notifier);
+      final existing = widget.existing;
+      if (existing == null) {
+        final balance =
+            DecimalUtils.tryParseUserInput(_balanceController.text) ??
+            Decimal.zero;
+        await controller.createAccount(
+          name: _nameController.text,
+          accountType: _accountType,
+          currencyCode: _currencyCode,
+          balance: balance,
+          includeInNetWorth: _includeInNetWorth,
+        );
+      } else {
+        await controller.updateAccount(
+          accountId: existing.id,
+          name: _nameController.text,
+          accountType: _accountType,
+          currencyCode: _currencyCode,
+          includeInNetWorth: _includeInNetWorth,
+        );
+      }
+
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (error is SyncWriteBlockedException &&
+          error.status == SyncStatus.hijacked) {
+        return;
+      }
+      if (mounted) {
+        setState(() {
+          _errorText = localizeSyncMutationError(l10n, error);
+          _isSaving = false;
+        });
+      }
     }
-
-    Navigator.of(context).pop();
   }
 }

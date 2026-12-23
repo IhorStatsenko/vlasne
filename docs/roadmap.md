@@ -51,11 +51,18 @@
   * Маршрутизація на Web (`kIsWeb`) через `AppConfig.corsProxyBaseUrl` (`https://vlasne-cors-proxy.ihorstatsenko.workers.dev`), на Mobile — напряму.
   * Кешування в `fx_rates_cache` (Drift, TTL 24 год) із fallback на кеш при офлайні/HTTP 429, точна `Decimal`-конвертація (`FxConverter`), інтеграція `CurrencyRatesCard` у `DashboardScreen` (ручне оновлення + Pull-to-Refresh на Mobile) та перерахунок `dashboardSummaryProvider`.
   * Верифікація: `flutter gen-l10n`, `flutter analyze` — чисто, `flutter test` — 97/97 passed, ручне QA на Web і Android пройдено.
-* [ ] **Модуль 04_02: Реальний Drift + Riverpod для Рахунків, Операцій, Переказів і мінімальних Налаштувань**
-  * Заміна моків у вже готових екранах `02_02` на живі таблиці Drift (`accounts`, `transactions`, `user_settings`, `fx_rates_cache`).
-  * Підключення `US-1.1`–`US-1.3` (уключно з парним редагуванням/видаленням `transferGroupId` і переглядом усіх транзакцій за період `AC-6.1.5`).
-  * Мінімальний екран **Налаштувань**: мова (UK/EN), основна валюта (UAH/USD/EUR), джерело курсу, Google Sign-In, статус синку, ручний експорт/імпорт `.json`.
-  * **Welcome Screen** при найпершому вході, коли в Google Drive ще немає файлу бекапу.
+* [x] **Модуль 04_02: Реальний Drift + Riverpod для Рахунків, Операцій, Переказів і мінімальних Налаштувань**
+  * Заміна моків у готових екранах `02_02` на живі таблиці Drift (`accounts`, `transactions`, `user_settings`, `fx_rates_cache`) із `Decimal`-математикою.
+  * Підключено `US-1.1`–`US-1.3` (уключно з парним мультивалютним переказом, редагуванням і видаленням через `transferGroupId` / `linkedTransactionId` і переглядом транзакцій за період `AC-6.1.5`).
+  * Реалізовано `SettingsScreen`: мова (UK/EN), базова валюта (UAH/USD/EUR), джерело курсів валют, тема оформлення, Google Sign-In, статус синку, перемикач `showWelcomeModal` і ручний експорт/імпорт `.json`.
+  * **`04_02+fix01` — Strict Auth Gate та UX-рефакторинг входу:**
+    * Замінено старі `WelcomeScreen` та банерний флоу `SyncAuthModal` на суворий **Auth Gate** (`WelcomeModal` → `LoginModal`) поверх чистого фону `scaffoldBackgroundColor` (без витоку фінансових даних і мерехтіння до завершення входу).
+    * Додано поле `showWelcomeModal` (`bool`, за замовчуванням `true`) у таблицю Drift `user_settings` (міграція `schemaVersion = 2`) та модель `UserSettingsModel` (`@Default(true)` для зворотної сумісності зі старими JSON-бекапами).
+    * `WelcomeModal`: опис застосунку, внутрішнє модальне вікно «Політика конфіденційності» (UK/EN з `00_03`), перемикач мови (`uk` / `en`), кнопка «Вийти» (прихована на Web, `SystemNavigator.pop()` на Android) і чекбокс «Не показувати при вході» у футері (під кнопками), стан якого зберігається через `pendingShowWelcomeModal` після входу/pull із Drive і синхронізується з `SettingsScreen`.
+    * `LoginModal`: вхід через Google, посилання для створення Google-акаунта (`url_launcher`), суворий офлайн-стан (блокує кнопку входу з повторною перевіркою з’єднання), повідомлення про перехоплення *«Сесія активна на іншому пристрої. Для продовження виконайте вхід повторно.» / “Session is active on another device. Please sign in again to continue.”*, а також модальне вікно створення першого рахунку після ініціалізації нової БД на Google Drive.
+    * Миттєва детекція перехоплення сесії при поверненні фокусу (`AppLifecycleState.resumed` / Web `window.focus` & `visibilitychange`) і перед мутаціями (`ensureWritableAsync()`), автоматичне закриття всіх відкритих форм на root `Navigator` та скидання активної вкладки на `DashboardScreen` (`0`).
+  * Верифікація: `flutter gen-l10n`, `flutter analyze` (без зауважень), `flutter test` (усі тести зелені).
+* [ ] **Модуль `04_02_fix02`: Запланований UI/UX polish pass** *(майбутня ітерація перед переходом до `04_03`)*.
 
 ---
 

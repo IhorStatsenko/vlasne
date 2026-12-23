@@ -3,16 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/enums.dart';
+import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_typography.dart';
 import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../dashboard/presentation/dashboard_state_provider.dart';
+import '../../fx_rates/providers/fx_rates_providers.dart';
+import '../../sync/widgets/sync_error_formatter.dart';
+import '../../transactions/providers/transactions_providers.dart';
 import '../domain/account_models.dart';
 import 'account_form_modal.dart';
-import 'accounts_state_provider.dart';
+import 'accounts_providers.dart';
 import 'transaction_form_modal.dart';
 import 'transfer_form_modal.dart';
 
@@ -32,9 +35,15 @@ class AccountDetailsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final accountsState = ref.watch(accountsStateProvider);
-    final dashboard = ref.watch(dashboardStateProvider);
-    final account = accountsState.findAccountById(accountId);
+    final account = ref.watch(accountByIdProvider(accountId));
+    final transactions =
+        ref.watch(transactionsByAccountProvider(accountId)).value ?? const [];
+    final allTransactions =
+        ref.watch(allTransactionsProvider).value ?? const [];
+    final baseCurrency = ref.watch(baseCurrencyProvider);
+    final fxConverter = ref.watch(fxConverterProvider);
+    final usdToUah = fxConverter?.usdToUah ?? Decimal.one;
+    final eurToUah = fxConverter?.eurToUah ?? Decimal.one;
     final isExpanded =
         MediaQuery.sizeOf(context).width >= VlasneBreakpoints.expanded;
     final pagePadding = isExpanded ? VlasneSpacing.xl : VlasneSpacing.lg;
@@ -52,17 +61,16 @@ class AccountDetailsScreen extends ConsumerWidget {
       );
     }
 
-    final transactions = accountsState.transactionsForAccount(account.id);
     final equivalentCurrency = FxConversionUtils.secondaryCurrencyFor(
       primaryCurrency: account.currencyCode,
-      baseCurrency: dashboard.baseCurrency,
+      baseCurrency: baseCurrency,
     );
     final equivalentBalance = FxConversionUtils.convert(
       amount: account.balance,
       fromCurrency: account.currencyCode,
       toCurrency: equivalentCurrency,
-      usdToUah: dashboard.usdToUah,
-      eurToUah: dashboard.eurToUah,
+      usdToUah: usdToUah,
+      eurToUah: eurToUah,
     );
 
     final inclusionBadge = account.includeInNetWorth
@@ -199,11 +207,13 @@ class AccountDetailsScreen extends ConsumerWidget {
                     itemCount: transactions.length,
                     itemBuilder: (BuildContext context, int index) {
                       final tx = transactions[index];
-                      final counterparty = accountsState.findAccountById(
-                        tx.counterpartyAccountId,
-                      );
+                      final counterparty = tx.counterpartyAccountId == null
+                          ? null
+                          : ref.watch(
+                              accountByIdProvider(tx.counterpartyAccountId!),
+                            );
                       final linkedTx = _findTransaction(
-                        accountsState.transactions,
+                        allTransactions,
                         tx.linkedTransactionId,
                       );
 
@@ -217,9 +227,19 @@ class AccountDetailsScreen extends ConsumerWidget {
                           tx: tx,
                           counterparty: counterparty,
                           linkedTx: linkedTx,
-                          baseCurrency: dashboard.baseCurrency,
-                          usdToUah: dashboard.usdToUah,
-                          eurToUah: dashboard.eurToUah,
+                          baseCurrency: baseCurrency,
+                          usdToUah: usdToUah,
+                          eurToUah: eurToUah,
+                          onEdit: () => _handleEditTransaction(
+                            context,
+                            tx: tx,
+                            linkedTx: linkedTx,
+                          ),
+                          onDelete: () => _handleDeleteTransaction(
+                            context,
+                            ref,
+                            tx: tx,
+                          ),
                         ),
                       );
                     },
@@ -269,9 +289,88 @@ class AccountDetailsScreen extends ConsumerWidget {
       if (confirmed != true) return;
     }
 
-    ref.read(accountsStateProvider.notifier).archiveAccount(account.id);
-    if (context.mounted) {
-      Navigator.of(context).pop();
+    try {
+      await ref
+          .read(accountsControllerProvider.notifier)
+          .archiveAccount(account.id);
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizeSyncMutationError(l10n, error))),
+        );
+      }
+    }
+  }
+
+  void _handleEditTransaction(
+    BuildContext context, {
+    required TransactionModel tx,
+    required TransactionModel? linkedTx,
+  }) {
+    if (tx.transferGroupId != null && linkedTx != null) {
+      final outLeg = tx.type == TransactionType.transferOut ? tx : linkedTx;
+      final inLeg = tx.type == TransactionType.transferIn ? tx : linkedTx;
+      showTransferFormModal(
+        context,
+        existingOutLeg: outLeg,
+        existingInLeg: inLeg,
+      );
+      return;
+    }
+    showTransactionFormModal(context, existing: tx);
+  }
+
+  Future<void> _handleDeleteTransaction(
+    BuildContext context,
+    WidgetRef ref, {
+    required TransactionModel tx,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    final isTransfer = tx.transferGroupId != null;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(
+            isTransfer
+                ? l10n.deleteTransferTitle
+                : l10n.deleteTransactionTitle,
+          ),
+          content: Text(
+            isTransfer ? l10n.deleteTransferBody : l10n.deleteTransactionBody,
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancelAction),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.deleteAction),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+
+    try {
+      final controller = ref.read(transactionsControllerProvider.notifier);
+      if (isTransfer) {
+        await controller.deleteTransfer(tx.transferGroupId!);
+      } else {
+        await controller.deleteTransaction(tx.id);
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizeSyncMutationError(l10n, error))),
+        );
+      }
     }
   }
 
@@ -379,6 +478,8 @@ class _AccountTransactionCard extends StatelessWidget {
     required this.baseCurrency,
     required this.usdToUah,
     required this.eurToUah,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   final TransactionModel tx;
@@ -387,6 +488,8 @@ class _AccountTransactionCard extends StatelessWidget {
   final BaseCurrency baseCurrency;
   final Decimal usdToUah;
   final Decimal eurToUah;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -438,54 +541,84 @@ class _AccountTransactionCard extends StatelessWidget {
           );
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(VlasneSpacing.lg),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: badge.background,
-                shape: BoxShape.circle,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onEdit,
+        child: Padding(
+          padding: const EdgeInsets.all(VlasneSpacing.lg),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: badge.background,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  VlasneFormatters.transactionIcon(tx.type),
+                  size: 20,
+                  color: badge.foreground,
+                ),
               ),
-              child: Icon(
-                VlasneFormatters.transactionIcon(tx.type),
-                size: 20,
-                color: badge.foreground,
+              const SizedBox(width: VlasneSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: VlasneSpacing.xs),
+                    Text(
+                      subtitleParts.join(' · '),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: VlasneSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+              const SizedBox(width: VlasneSpacing.md),
+              MoneyAmountText(
+                amount: tx.signedDelta,
+                currencyCode: tx.currencyCode,
+                equivalentAmount: equivalentAmount,
+                equivalentCurrency: secondaryCurrency,
+                tone: VlasneFormatters.transactionTone(tx.type, tx.signedDelta),
+                showSign: true,
+              ),
+              const SizedBox(width: VlasneSpacing.xs),
+              PopupMenuButton<String>(
+                key: ValueKey<String>('tx_menu_${tx.id}'),
+                icon: const Icon(Icons.more_vert_rounded, size: 18),
+                onSelected: (String value) {
+                  if (value == 'edit') {
+                    onEdit();
+                  } else if (value == 'delete') {
+                    onDelete();
+                  }
+                },
+                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'edit',
+                    child: Text(
+                      tx.transferGroupId != null
+                          ? l10n.editTransferAction
+                          : l10n.editOperationAction,
                     ),
                   ),
-                  const SizedBox(height: VlasneSpacing.xs),
-                  Text(
-                    subtitleParts.join(' · '),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Text(l10n.deleteAction),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: VlasneSpacing.md),
-            MoneyAmountText(
-              amount: tx.signedDelta,
-              currencyCode: tx.currencyCode,
-              equivalentAmount: equivalentAmount,
-              equivalentCurrency: secondaryCurrency,
-              tone: VlasneFormatters.transactionTone(tx.type, tx.signedDelta),
-              showSign: true,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

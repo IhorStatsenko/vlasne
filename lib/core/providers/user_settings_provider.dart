@@ -22,6 +22,7 @@ class UserSettingsNotifier extends StreamNotifier<UserSettingsModel> {
         baseCurrency: row.baseCurrency,
         locale: row.locale,
         fxRateSource: row.fxRateSource,
+        showWelcomeModal: row.showWelcomeModal,
         updatedAt: row.updatedAt,
       );
     });
@@ -42,11 +43,17 @@ class UserSettingsNotifier extends StreamNotifier<UserSettingsModel> {
     return updateSettings(fxRateSource: fxRateSource);
   }
 
+  /// Persists an updated [showWelcomeModal] preference into `user_settings`.
+  Future<void> updateShowWelcomeModal(bool showWelcomeModal) {
+    return updateSettings(showWelcomeModal: showWelcomeModal);
+  }
+
   /// Persists any non-null user preference fields atomically.
   Future<void> updateSettings({
     BaseCurrency? baseCurrency,
     AppLocale? locale,
     FxRateSource? fxRateSource,
+    bool? showWelcomeModal,
   }) async {
     final db = ref.read(appDatabaseProvider);
     await db.ensureDefaultUserSettings();
@@ -62,6 +69,9 @@ class UserSettingsNotifier extends StreamNotifier<UserSettingsModel> {
         fxRateSource: fxRateSource == null
             ? const Value.absent()
             : Value(fxRateSource),
+        showWelcomeModal: showWelcomeModal == null
+            ? const Value.absent()
+            : Value(showWelcomeModal),
         updatedAt: Value(DateTime.now().toUtc()),
       ),
     );
@@ -91,4 +101,9 @@ final baseCurrencyProvider = Provider<BaseCurrency>((ref) {
 final fxRateSourceProvider = Provider<FxRateSource>((ref) {
   return ref.watch(userSettingsProvider).value?.fxRateSource ??
       FxRateSource.nbu;
+});
+
+/// Provides whether the Welcome modal should be shown on startup.
+final showWelcomeModalProvider = Provider<bool>((ref) {
+  return ref.watch(userSettingsProvider).value?.showWelcomeModal ?? true;
 });

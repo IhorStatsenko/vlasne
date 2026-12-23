@@ -61,7 +61,10 @@ class SyncState {
     this.lastChecksum,
     this.lastSyncedAt,
     this.isOnline = true,
+    this.isInitialized = false,
+    this.wasHijacked = false,
     this.hasPendingChanges = false,
+    this.isFirstTimeSetup = false,
     this.remoteSchemaVersion,
     this.migrationErrorType,
     this.errorMessage,
@@ -94,8 +97,18 @@ class SyncState {
   /// Whether the device currently reports network connectivity.
   final bool isOnline;
 
+  /// Whether initial local sync metadata and connectivity check completed.
+  final bool isInitialized;
+
+  /// Whether a previously active session was hijacked by another device.
+  final bool wasHijacked;
+
   /// Whether local mutations are queued awaiting debounced push.
   final bool hasPendingChanges;
+
+  /// Whether first-time Google Sign-In detected no remote backup and no local
+  /// accounts yet, signaling that the welcome setup screen should be shown.
+  final bool isFirstTimeSetup;
 
   /// Remote backup schema version when [status] is [SyncStatus.needsAppUpdate].
   final int? remoteSchemaVersion;
@@ -136,7 +149,10 @@ class SyncState {
     DateTime? lastSyncedAt,
     bool clearLastSyncedAt = false,
     bool? isOnline,
+    bool? isInitialized,
+    bool? wasHijacked,
     bool? hasPendingChanges,
+    bool? isFirstTimeSetup,
     int? remoteSchemaVersion,
     bool clearRemoteSchemaVersion = false,
     BackupMigrationErrorType? migrationErrorType,
@@ -157,7 +173,10 @@ class SyncState {
       lastSyncedAt:
           clearLastSyncedAt ? null : (lastSyncedAt ?? this.lastSyncedAt),
       isOnline: isOnline ?? this.isOnline,
+      isInitialized: isInitialized ?? this.isInitialized,
+      wasHijacked: wasHijacked ?? this.wasHijacked,
       hasPendingChanges: hasPendingChanges ?? this.hasPendingChanges,
+      isFirstTimeSetup: isFirstTimeSetup ?? this.isFirstTimeSetup,
       remoteSchemaVersion: clearRemoteSchemaVersion
           ? null
           : (remoteSchemaVersion ?? this.remoteSchemaVersion),
@@ -184,7 +203,10 @@ class SyncState {
         other.lastChecksum == lastChecksum &&
         other.lastSyncedAt == lastSyncedAt &&
         other.isOnline == isOnline &&
+        other.isInitialized == isInitialized &&
+        other.wasHijacked == wasHijacked &&
         other.hasPendingChanges == hasPendingChanges &&
+        other.isFirstTimeSetup == isFirstTimeSetup &&
         other.remoteSchemaVersion == remoteSchemaVersion &&
         other.migrationErrorType == migrationErrorType &&
         other.errorMessage == errorMessage;
@@ -201,7 +223,10 @@ class SyncState {
         lastChecksum,
         lastSyncedAt,
         isOnline,
+        isInitialized,
+        wasHijacked,
         hasPendingChanges,
+        isFirstTimeSetup,
         remoteSchemaVersion,
         migrationErrorType,
         errorMessage,

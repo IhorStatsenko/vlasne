@@ -648,5 +648,124 @@ void main() {
         expect(engine.state.hasHttpEtag, isTrue);
       },
     );
+
+    test(
+      'sets isFirstTimeSetup when remote backup is missing and local accounts are empty',
+      () async {
+        final SyncEngine engine = buildEngine();
+        addTearDown(engine.dispose);
+
+        await engine.initialize();
+        expect(engine.state.status, equals(SyncStatus.synced));
+        expect(engine.state.isFirstTimeSetup, isTrue);
+
+        engine.completeFirstTimeSetup();
+        expect(engine.state.isFirstTimeSetup, isFalse);
+      },
+    );
+
+    test(
+      'syncOrCreateOnSignIn pulls and imports existing remote backup including showWelcomeModal instead of creating a new DB',
+      () async {
+        final SyncEngine engine = buildEngine();
+        addTearDown(engine.dispose);
+        final DateTime snapshotTime = DateTime.utc(2026, 12, 23, 10, 0);
+
+        final VlasneBackupEnvelope remote = ChecksumHelper.populateChecksum(
+          VlasneBackupEnvelope(
+            schemaVersion: 1,
+            exportedAt: snapshotTime,
+            activeDeviceId: 'other-device-uuid',
+            checksum: '',
+            data: VlasneBackupData(
+              settings: UserSettingsModel(
+                baseCurrency: BaseCurrency.eur,
+                locale: AppLocale.en,
+                fxRateSource: FxRateSource.monobank,
+                showWelcomeModal: false,
+                updatedAt: snapshotTime,
+              ),
+              accounts: <AccountModel>[
+                AccountModel(
+                  id: '11111111-1111-4111-8111-111111111199',
+                  name: 'Existing Drive Card',
+                  accountType: AccountType.card,
+                  currencyCode: 'EUR',
+                  balance: DecimalUtils.parse('2500.00'),
+                  createdAt: snapshotTime,
+                  updatedAt: snapshotTime,
+                ),
+              ],
+            ),
+          ),
+        );
+        server
+          ..fileId = 'existing-drive-file'
+          ..etag = '"etag-10"'
+          ..rawJson = jsonEncode(remote.toJson());
+
+        await engine.syncOrCreateOnSignIn();
+
+        expect(engine.state.status, equals(SyncStatus.synced));
+        expect(engine.state.wasHijacked, isFalse);
+        expect(engine.state.isFirstTimeSetup, isFalse);
+        expect(server.createCalls, equals(0));
+        expect(server.updateCalls, equals(1));
+
+        final settingsRow = await (db.select(
+          db.userSettings,
+        )..where((t) => t.id.equals(AppDatabase.defaultSettingsId))).getSingle();
+        expect(settingsRow.baseCurrency, equals(BaseCurrency.eur));
+        expect(settingsRow.locale, equals(AppLocale.en));
+        expect(settingsRow.showWelcomeModal, isFalse);
+
+        final accounts = await db.select(db.accounts).get();
+        expect(accounts, hasLength(1));
+        expect(accounts.single.name, equals('Existing Drive Card'));
+      },
+    );
+
+    test(
+      'checkRemoteSession and ensureWritableAsync detect takeover by another device and set wasHijacked',
+      () async {
+        final SyncEngine engine = buildEngine();
+        addTearDown(engine.dispose);
+        final DateTime snapshotTime = DateTime.utc(2026, 12, 23, 10, 0);
+
+        await engine.initialize();
+        expect(engine.state.status, equals(SyncStatus.synced));
+        expect(engine.state.wasHijacked, isFalse);
+
+        final VlasneBackupEnvelope hijackedRemote =
+            ChecksumHelper.populateChecksum(
+          VlasneBackupEnvelope(
+            schemaVersion: 1,
+            exportedAt: snapshotTime,
+            activeDeviceId: 'second-device-uuid',
+            checksum: '',
+            data: VlasneBackupData(
+              settings: UserSettingsModel(updatedAt: snapshotTime),
+            ),
+          ),
+        );
+        server
+          ..etag = '"etag-2"'
+          ..rawJson = jsonEncode(hijackedRemote.toJson());
+
+        await expectLater(
+          engine.ensureWritableAsync,
+          throwsA(
+            isA<SyncWriteBlockedException>().having(
+              (SyncWriteBlockedException e) => e.status,
+              'status',
+              SyncStatus.hijacked,
+            ),
+          ),
+        );
+
+        expect(engine.state.status, equals(SyncStatus.hijacked));
+        expect(engine.state.wasHijacked, isTrue);
+      },
+    );
   });
 }

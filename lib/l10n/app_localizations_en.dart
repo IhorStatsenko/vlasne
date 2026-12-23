@@ -555,4 +555,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncErrorInvalidJson => 'Invalid JSON backup file format.';
+
+  @override
+  String get syncWriteBlockedOffline =>
+      'Changes are disabled in offline read-only mode. Connect to the internet to continue.';
+
+  @override
+  String get syncWriteBlockedHijacked =>
+      'Changes are disabled because another device took over the active session. Reconnect to continue.';
+
+  @override
+  String get syncWriteBlockedNeedsUpdate =>
+      'Changes are disabled because the remote backup requires a newer app version.';
+
+  @override
+  String get editOperationAction => 'Edit Operation';
+
+  @override
+  String get editTransferAction => 'Edit Transfer';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get deleteTransactionTitle => 'Delete transaction?';
+
+  @override
+  String get deleteTransactionBody =>
+      'This will remove the transaction and recalculate the account balance.';
+
+  @override
+  String get deleteTransferTitle => 'Delete paired transfer?';
+
+  @override
+  String get deleteTransferBody =>
+      'Both linked transfer entries will be deleted and both account balances will be updated.';
+
+  @override
+  String get noUpcomingCashFlow => 'No upcoming planned payments yet.';
+
+  @override
+  String get noRecentOperations => 'No operations recorded yet.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSubtitle =>
+      'Preferences, exchange rates, appearance, and cloud sync.';
+
+  @override
+  String get settingsPreferencesTitle => 'Preferences';
+
+  @override
+  String get settingsLanguageLabel => 'Language';
+
+  @override
+  String get settingsLanguageUk => 'Українська';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsBaseCurrencyLabel => 'Base currency';
+
+  @override
+  String get settingsFxSourceLabel => 'FX rate source';
+
+  @override
+  String get settingsThemeLabel => 'Appearance';
+
+  @override
+  String get welcomeTitle => 'Welcome to Vlasne';
+
+  @override
+  String get welcomeSubtitle =>
+      'Choose your language and base currency before tracking your finances across UAH, USD, and EUR.';
+
+  @override
+  String get welcomeCreateFirstAccountAction => 'Create First Account';
+
+  @override
+  String get welcomeGoToDashboardAction => 'Go to Dashboard';
+
+  @override
+  String get welcomeReadyHint =>
+      'You can change these preferences anytime in Settings.';
+
+  @override
+  String get authWelcomeDescription =>
+      'Vlasne helps you monitor all your personal assets in one place — from cash and cards to deposits, government bonds (OVDP), stocks, and crypto. All data is stored locally on your device and synced directly to the hidden appDataFolder of your Google Drive. The developer never has access to your financial records.';
+
+  @override
+  String get authPrivacyPolicyLink => 'Privacy Policy';
+
+  @override
+  String get authPrivacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get authPrivacyPolicyGotIt => 'Got it';
+
+  @override
+  String get authPrivacyPolicyBody =>
+      'Privacy Policy for Vlasne (Власне)\n\nEffective Date: [YYYY-MM-DD]\n\nVlasne is built on the Zero-Backend Privacy principle: the developer operates no backend servers to store, read, or process your personal financial data.\n\n1. Data We Do Not Collect\nThe developer does not collect, store on developer servers, or sell your account balances, transactions, assets, deposits, loans, government bonds (OVDP), investments, or cash flow plans. The application contains no advertising trackers or user profiling SDKs.\n\n2. Local Storage and Google Drive Sync (appDataFolder)\n• All your financial records are stored locally on your device (in local SQLite / browser storage).\n• To synchronize data across your devices, Vlasne connects directly to your personal Google Drive using the Google Drive API with the minimal, non-sensitive scope https://www.googleapis.com/auth/drive.appdata.\n• This scope grants access exclusively to the hidden application-specific folder (appDataFolder) to read and write your backup snapshot (vlasne_backup_v1.json). Vlasne cannot view, read, modify, or delete any other files or folders in your Google Drive.\n• All synchronization traffic travels directly between your device and Google servers over HTTPS without passing through any developer backend.\n\n3. Public Market Quotes and Exchange Rates\n• To display public currency exchange rates (NBU, Monobank, PrivatBank), government bond catalogs, and public stock or cryptocurrency quotes, the app queries open public APIs.\n• In the web version (Flutter Web), these public requests may be routed through a stateless CORS proxy hosted on Cloudflare Workers. Only anonymous public ticker and currency queries pass through this proxy; no personal data, financial records, or Google OAuth tokens are ever transmitted through or logged by the proxy.\n\n4. Data Deletion and User Control\n• You can export your data to a local .json file, clear local app storage, or revoke Google Drive access at any time via your Google Account Permissions settings (https://myaccount.google.com/permissions).\n\n5. Contact\nFor privacy-related inquiries, contact: support.vlasne@gmail.com.';
+
+  @override
+  String get authDontShowOnStartup => 'Don’t show on startup';
+
+  @override
+  String get authContinueAction => 'Continue';
+
+  @override
+  String get authExitAction => 'Exit';
+
+  @override
+  String get authLoginTitle => 'Sign in to Vlasne';
+
+  @override
+  String get authLoginSubtitle =>
+      'Sign in with Google to securely sync and access your data in Google Drive.';
+
+  @override
+  String get authLoginNoAccountLink => 'No Google account? Create one';
+
+  @override
+  String get authLoginHijackedMessage =>
+      'Session is active on another device. Please sign in again to continue.';
+
+  @override
+  String get authLoginOfflineMessage =>
+      'No internet connection. Check your connection to sign in';
+
+  @override
+  String get authCheckConnectionAction => 'Check connection';
+
+  @override
+  String get authFirstAccountPromptTitle =>
+      'Would you like to create your first account?';
+
+  @override
+  String get authFirstAccountPromptBody =>
+      'Your backup file has been created in Google Drive. Add your first account now or continue to the dashboard.';
+
+  @override
+  String get settingsShowWelcomeModalLabel => 'Show welcome modal on startup';
 }

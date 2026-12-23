@@ -128,6 +128,7 @@ void main() {
       expect(settings.baseCurrency, equals(BaseCurrency.uah));
       expect(settings.locale, equals(AppLocale.uk));
       expect(settings.fxRateSource, equals(FxRateSource.nbu));
+      expect(settings.showWelcomeModal, isTrue);
     });
 
     test('persists and reads Account with exact Decimal and snake_case enum', () async {
@@ -226,12 +227,14 @@ void main() {
       expect(initial.baseCurrency, equals(BaseCurrency.uah));
       expect(initial.locale, equals(AppLocale.uk));
       expect(initial.fxRateSource, equals(FxRateSource.nbu));
+      expect(initial.showWelcomeModal, isTrue);
 
       final notifier = container.read(userSettingsProvider.notifier);
       await notifier.updateSettings(
         baseCurrency: BaseCurrency.usd,
         locale: AppLocale.en,
         fxRateSource: FxRateSource.monobank,
+        showWelcomeModal: false,
       );
 
       // Wait until the Drift stream emits the updated settings.
@@ -240,6 +243,7 @@ void main() {
       expect(container.read(baseCurrencyProvider), equals(BaseCurrency.usd));
       expect(container.read(appLocaleProvider), equals(AppLocale.en));
       expect(container.read(fxRateSourceProvider), equals(FxRateSource.monobank));
+      expect(container.read(showWelcomeModalProvider), isFalse);
     });
   });
 }

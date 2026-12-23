@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_colors.dart';
 import '../../../core/utils/decimal_utils.dart';
@@ -9,11 +10,12 @@ import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../dashboard/presentation/dashboard_state_provider.dart';
+import '../../fx_rates/providers/fx_rates_providers.dart';
+import '../../sync/widgets/sync_error_formatter.dart';
 import '../domain/account_models.dart';
 import 'account_details_screen.dart';
 import 'account_form_modal.dart';
-import 'accounts_state_provider.dart';
+import 'accounts_providers.dart';
 
 /// Liquid accounts list screen displaying dual-currency balances, Net Worth
 /// inclusion badges, and a collapsible archived accounts section.
@@ -60,14 +62,15 @@ class AccountsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = context.vlasneColors;
-    final accountsState = ref.watch(accountsStateProvider);
-    final dashboard = ref.watch(dashboardStateProvider);
+    final activeAccounts = ref.watch(activeAccountsProvider);
+    final archivedAccounts = ref.watch(archivedAccountsProvider);
+    final baseCurrency = ref.watch(baseCurrencyProvider);
+    final fxConverter = ref.watch(fxConverterProvider);
+    final usdToUah = fxConverter?.usdToUah ?? Decimal.one;
+    final eurToUah = fxConverter?.eurToUah ?? Decimal.one;
     final isExpanded =
         MediaQuery.sizeOf(context).width >= VlasneBreakpoints.expanded;
     final pagePadding = isExpanded ? VlasneSpacing.xl : VlasneSpacing.lg;
-
-    final activeAccounts = accountsState.activeAccounts;
-    final archivedAccounts = accountsState.archivedAccounts;
 
     var totalIncluded = Decimal.zero;
     for (final account in activeAccounts) {
@@ -77,11 +80,39 @@ class AccountsScreen extends ConsumerWidget {
           FxConversionUtils.convert(
             amount: account.balance,
             fromCurrency: account.currencyCode,
-            toCurrency: dashboard.baseCurrency.code,
-            usdToUah: dashboard.usdToUah,
-            eurToUah: dashboard.eurToUah,
+            toCurrency: baseCurrency.code,
+            usdToUah: usdToUah,
+            eurToUah: eurToUah,
           ),
         );
+      }
+    }
+
+    Future<void> handleToggleInclusion(String accountId) async {
+      try {
+        await ref
+            .read(accountsControllerProvider.notifier)
+            .toggleIncludeInNetWorth(accountId);
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(localizeSyncMutationError(l10n, error))),
+          );
+        }
+      }
+    }
+
+    Future<void> handleUnarchive(String accountId) async {
+      try {
+        await ref
+            .read(accountsControllerProvider.notifier)
+            .unarchiveAccount(accountId);
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(localizeSyncMutationError(l10n, error))),
+          );
+        }
       }
     }
 
@@ -123,7 +154,7 @@ class AccountsScreen extends ConsumerWidget {
                         '${l10n.accountsSubtitle} '
                         '${l10n.totalIncludedLabel}: '
                         '${DecimalUtils.toFixedString(totalIncluded)} '
-                        '${dashboard.baseCurrency.code}',
+                        '${baseCurrency.code}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -170,14 +201,14 @@ class AccountsScreen extends ConsumerWidget {
                 final equivalentCurrency =
                     FxConversionUtils.secondaryCurrencyFor(
                       primaryCurrency: account.currencyCode,
-                      baseCurrency: dashboard.baseCurrency,
+                      baseCurrency: baseCurrency,
                     );
                 final equivalentAmount = FxConversionUtils.convert(
                   amount: account.balance,
                   fromCurrency: account.currencyCode,
                   toCurrency: equivalentCurrency,
-                  usdToUah: dashboard.usdToUah,
-                  eurToUah: dashboard.eurToUah,
+                  usdToUah: usdToUah,
+                  eurToUah: eurToUah,
                 );
 
                 return Padding(
@@ -196,9 +227,7 @@ class AccountsScreen extends ConsumerWidget {
                             AccountDetailsScreen(accountId: account.id),
                       ),
                     ),
-                    onToggleInclusion: () => ref
-                        .read(accountsStateProvider.notifier)
-                        .toggleIncludeInNetWorth(account.id),
+                    onToggleInclusion: () => handleToggleInclusion(account.id),
                   ),
                 );
               },
@@ -242,9 +271,7 @@ class AccountsScreen extends ConsumerWidget {
                         textAlign: TextAlign.start,
                       ),
                       trailing: TextButton(
-                        onPressed: () => ref
-                            .read(accountsStateProvider.notifier)
-                            .unarchiveAccount(account.id),
+                        onPressed: () => handleUnarchive(account.id),
                         child: Text(l10n.unarchiveAccountAction),
                       ),
                     );
@@ -255,7 +282,9 @@ class AccountsScreen extends ConsumerWidget {
           )
         else
           SliverPadding(
-            padding: EdgeInsets.only(bottom: colors.cardBorder.a > 0 ? VlasneSpacing.lg : 0),
+            padding: EdgeInsets.only(
+              bottom: colors.cardBorder.a > 0 ? VlasneSpacing.lg : 0,
+            ),
           ),
       ],
     );

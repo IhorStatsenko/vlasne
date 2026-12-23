@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/providers/user_settings_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
-import 'features/home/presentation/home_shell.dart';
+import 'features/auth_gate/presentation/auth_gate.dart';
 import 'l10n/app_localizations.dart';
 
 /// Root widget of the Vlasne application.
@@ -30,7 +30,7 @@ class VlasneApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: _resolveLocale,
-      home: const HomeShell(),
+      home: const AuthGate(),
     );
   }
 

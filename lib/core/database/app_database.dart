@@ -39,12 +39,17 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        await m.addColumn(userSettings, userSettings.showWelcomeModal);
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -60,6 +65,7 @@ class AppDatabase extends _$AppDatabase {
         baseCurrency: const Value(BaseCurrency.uah),
         locale: const Value(AppLocale.uk),
         fxRateSource: const Value(FxRateSource.nbu),
+        showWelcomeModal: const Value(true),
         updatedAt: DateTime.now().toUtc(),
       ),
       mode: InsertMode.insertOrIgnore,
