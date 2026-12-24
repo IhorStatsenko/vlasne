@@ -90,7 +90,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Власне'), findsOneWidget);
-      expect(find.text('Дашборд'), findsOneWidget);
+      expect(find.text('Огляд'), findsWidgets);
 
       await container
           .read(userSettingsProvider.notifier)
@@ -98,7 +98,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Vlasne'), findsOneWidget);
-      expect(find.text('Dashboard'), findsOneWidget);
+      expect(find.text('Overview'), findsWidgets);
     },
   );
 
@@ -146,8 +146,8 @@ void main() {
         find.byKey(const ValueKey<String>('auth_gate_initializing')),
         findsOneWidget,
       );
-      expect(find.text('Dashboard'), findsNothing);
-      expect(find.text('Дашборд'), findsNothing);
+      expect(find.text('Overview'), findsNothing);
+      expect(find.text('Огляд'), findsNothing);
     },
   );
 }

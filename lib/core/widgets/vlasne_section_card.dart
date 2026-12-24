@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/vlasne_typography.dart';
 
 /// Standard Material 3 surface card with optional header title, trailing
 /// action widget, and consistent internal padding ([VlasneSpacing.lg]).
@@ -9,6 +10,7 @@ class VlasneSectionCard extends StatelessWidget {
   const VlasneSectionCard({
     super.key,
     this.title,
+    this.titleStyle,
     this.trailing,
     required this.child,
     this.padding = const EdgeInsets.all(VlasneSpacing.lg),
@@ -16,6 +18,10 @@ class VlasneSectionCard extends StatelessWidget {
 
   /// Optional section header title.
   final String? title;
+
+  /// Optional override for the header title style (defaults to
+  /// [VlasneTypography.cardTitle]).
+  final TextStyle? titleStyle;
 
   /// Optional trailing action widget aligned with [title].
   final Widget? trailing;
@@ -28,7 +34,6 @@ class VlasneSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final hasHeader = title != null || trailing != null;
 
     return Card(
@@ -45,9 +50,7 @@ class VlasneSectionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title!,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: titleStyle ?? VlasneTypography.cardTitle(context),
                       ),
                     )
                   else

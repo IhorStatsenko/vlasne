@@ -535,7 +535,7 @@ void main() {
   });
 
   group('GoogleAuthService', () {
-    test('fetchDriveUserInfo reads emailAddress and displayName from Drive about.get', () async {
+    test('fetchDriveUserInfo reads emailAddress, displayName, and photoLink from Drive about.get', () async {
       late http.Request capturedRequest;
       final mockClient = MockClient((http.Request request) async {
         capturedRequest = request;
@@ -545,6 +545,7 @@ void main() {
               'user': <String, dynamic>{
                 'emailAddress': 'vlasne.qa@gmail.com',
                 'displayName': 'Ігор QA',
+                'photoLink': 'https://lh3.googleusercontent.com/a/photo-123',
               },
             }),
           ),
@@ -561,7 +562,7 @@ void main() {
       expect(capturedRequest.url.path, equals('/drive/v3/about'));
       expect(
         capturedRequest.url.queryParameters['fields'],
-        equals('user(emailAddress,displayName)'),
+        equals('user(emailAddress,displayName,photoLink)'),
       );
       expect(
         capturedRequest.headers['Authorization'],
@@ -570,6 +571,10 @@ void main() {
       expect(profile, isNotNull);
       expect(profile!.email, equals('vlasne.qa@gmail.com'));
       expect(profile.displayName, equals('Ігор QA'));
+      expect(
+        profile.photoUrl,
+        equals('https://lh3.googleusercontent.com/a/photo-123'),
+      );
     });
   });
 }

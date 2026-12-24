@@ -1,11 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_tokens.dart';
+
 /// Numeric and financial typography helpers using tabular figures so columns
 /// of amounts and rates align vertically without layout jitter.
 abstract final class VlasneTypography {
   static const List<FontFeature> _tabularFeatures = <FontFeature>[
     FontFeature.tabularFigures(),
   ];
+
+  /// Unified dashboard widget card header style (`Red Hat Text` w600,
+  /// 18px on desktop/tablet `>= 768dp`, 15px on mobile `< 768dp`).
+  static TextStyle cardTitle(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= VlasneBreakpoints.dashboardDesktop;
+    return TextStyle(
+      fontFamily: 'Red Hat Text',
+      fontSize: isDesktop ? 18 : 15,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+      letterSpacing: isDesktop ? -0.1 : 0,
+      color: theme.colorScheme.onSurface,
+    );
+  }
 
   /// Hero Net Worth figure style for the main dashboard card.
   static TextStyle netWorthHero(BuildContext context) {

@@ -13,7 +13,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appTitle => 'Власне';
 
   @override
-  String get dashboardTitle => 'Дашборд';
+  String get dashboardTitle => 'Огляд';
 
   @override
   String get offlineReadOnlyBanner =>
@@ -36,7 +36,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get cancelAction => 'Скасувати';
 
   @override
-  String get navDashboard => 'Дашборд';
+  String get navDashboard => 'Огляд';
 
   @override
   String get navAccounts => 'Рахунки';
@@ -88,12 +88,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get netWorthTitle => 'Власний капітал';
 
   @override
-  String get netWorthSubtitle =>
-      'Консолідований капітал і грошовий потік у UAH, USD та EUR.';
+  String get netWorthSubtitle => 'Консолідований капітал і грошовий потік';
 
   @override
   String netWorthFilterIndicator(int included, int total) {
-    return 'Фільтр: $included з $total активів включено';
+    return 'Включено: $included з $total активів';
   }
 
   @override
@@ -116,7 +115,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String categoriesCountLabel(int count) {
-    return '$count категорій';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count категорій',
+      few: '$count категорії',
+      one: '$count категорія',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -138,7 +144,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get categoryLoans => 'Кредити';
 
   @override
-  String get upcomingCashFlowTitle => 'Найближчий грошовий потік';
+  String get upcomingCashFlowTitle => 'Найближчий Cash Flow';
 
   @override
   String get pendingConfirmationBadge => 'Очікує підтвердження';

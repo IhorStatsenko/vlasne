@@ -57,6 +57,7 @@ class GoogleAuthController extends Notifier<GoogleAuthState> {
         status: GoogleAuthStatus.authenticated,
         email: eventState.email,
         displayName: eventState.displayName,
+        photoUrl: eventState.photoUrl,
         accessToken: effectiveToken,
         clearErrorMessage: true,
       );
@@ -145,20 +146,27 @@ class GoogleAuthController extends Notifier<GoogleAuthState> {
     if (resolvedToken != null && resolvedToken.isNotEmpty) {
       String? email = state.email;
       String? displayName = state.displayName;
+      String? photoUrl = state.photoUrl;
 
-      if (email == null || email.isEmpty) {
+      if (email == null ||
+          email.isEmpty ||
+          photoUrl == null ||
+          photoUrl.isEmpty) {
         final profile = await _authService.fetchDriveUserInfo(resolvedToken);
         email = profile?.email ?? email;
         displayName = profile?.displayName ?? displayName;
+        photoUrl = profile?.photoUrl ?? photoUrl;
       }
 
       if (resolvedToken != state.accessToken ||
           email != state.email ||
-          displayName != state.displayName) {
+          displayName != state.displayName ||
+          photoUrl != state.photoUrl) {
         state = state.copyWith(
           status: GoogleAuthStatus.authenticated,
           email: email,
           displayName: displayName,
+          photoUrl: photoUrl,
           accessToken: resolvedToken,
           clearErrorMessage: true,
         );

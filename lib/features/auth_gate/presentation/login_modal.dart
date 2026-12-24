@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/vlasne_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth_drive/models/drive_sync_models.dart';
 import '../../auth_drive/providers/auth_drive_providers.dart';
@@ -77,23 +78,8 @@ class LoginModal extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Center(
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary,
-                      borderRadius: BorderRadius.circular(VlasneRadii.card),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      'V²',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: colorScheme.onPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                const Center(
+                  child: VlasneLogo(size: 56),
                 ),
                 const SizedBox(height: VlasneSpacing.lg),
                 Text(

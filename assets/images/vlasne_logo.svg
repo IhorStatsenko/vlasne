@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Theme-agnostic white V² geometric mark on transparent background -->
+  <!-- Left stroke of V -->
+  <path d="M90 116H192L254 263L204 386L90 116Z" fill="#FFFFFF" />
+
+  <!-- Right stroke of V -->
+  <path d="M294 228H394L314 418H214L294 228Z" fill="#FFFFFF" />
+
+  <!-- Superscript 2 -->
+  <path d="M312 208V181.5C312 167.2 319.6 155.1 334.8 145.2L363.2 126.8C374.4 119.5 379.8 112.9 379.8 104.7C379.8 94.8 371.9 88.6 360.5 88.6C348.2 88.6 340.6 95.8 339.4 109.2H312.6C314.1 82.1 332.8 66 361.2 66C389.4 66 408.2 81.4 408.2 104.3C408.2 120.4 399.6 132.8 380.4 145.2L354.6 161.8C347.9 166.1 344.2 170.3 343.2 175.4H409.5V208H312Z" fill="#FFFFFF" />
+</svg>

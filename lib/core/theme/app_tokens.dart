@@ -42,6 +42,9 @@ abstract final class VlasneBreakpoints {
   /// Compact mobile width threshold (600 dp).
   static const double compact = 600;
 
+  /// Dashboard desktop/tablet responsive grid breakpoint (768 dp).
+  static const double dashboardDesktop = 768;
+
   /// Expanded tablet/desktop width threshold (840 dp).
   static const double expanded = 840;
 

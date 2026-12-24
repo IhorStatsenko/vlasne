@@ -4,9 +4,9 @@
   "@appTitle": {
     "description": "Application title"
   },
-  "dashboardTitle": "Dashboard",
+  "dashboardTitle": "Overview",
   "@dashboardTitle": {
-    "description": "Title of the main Net Worth dashboard"
+    "description": "Title of the main Net Worth overview dashboard"
   },
   "offlineReadOnlyBanner": "Offline mode: read-only access. Connect to the internet to make changes.",
   "@offlineReadOnlyBanner": {
@@ -32,9 +32,9 @@
   "@cancelAction": {
     "description": "Secondary form cancel button label"
   },
-  "navDashboard": "Dashboard",
+  "navDashboard": "Overview",
   "@navDashboard": {
-    "description": "Navigation label for the Dashboard tab"
+    "description": "Navigation label for the Overview tab"
   },
   "navAccounts": "Accounts",
   "@navAccounts": {
@@ -100,11 +100,11 @@
   "@netWorthTitle": {
     "description": "Title of the Net Worth hero card"
   },
-  "netWorthSubtitle": "Consolidated wealth and cash flow across UAH, USD, and EUR.",
+  "netWorthSubtitle": "Consolidated capital and cash flow",
   "@netWorthSubtitle": {
     "description": "Subtitle under the Net Worth dashboard header"
   },
-  "netWorthFilterIndicator": "Filter: {included} of {total} assets included",
+  "netWorthFilterIndicator": "Included: {included} of {total} assets",
   "@netWorthFilterIndicator": {
     "description": "Badge showing how many assets are included when a filter is active",
     "placeholders": {
@@ -141,7 +141,7 @@
   "@capitalStructureTitle": {
     "description": "Title of the capital breakdown card"
   },
-  "categoriesCountLabel": "{count} categories",
+  "categoriesCountLabel": "{count, plural, =1{{count} category} other{{count} categories}}",
   "@categoriesCountLabel": {
     "description": "Count of capital categories displayed in the card header",
     "placeholders": {

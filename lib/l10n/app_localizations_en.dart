@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Vlasne';
 
   @override
-  String get dashboardTitle => 'Dashboard';
+  String get dashboardTitle => 'Overview';
 
   @override
   String get offlineReadOnlyBanner =>
@@ -36,7 +36,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelAction => 'Cancel';
 
   @override
-  String get navDashboard => 'Dashboard';
+  String get navDashboard => 'Overview';
 
   @override
   String get navAccounts => 'Accounts';
@@ -88,12 +88,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netWorthTitle => 'Net Worth';
 
   @override
-  String get netWorthSubtitle =>
-      'Consolidated wealth and cash flow across UAH, USD, and EUR.';
+  String get netWorthSubtitle => 'Consolidated capital and cash flow';
 
   @override
   String netWorthFilterIndicator(int included, int total) {
-    return 'Filter: $included of $total assets included';
+    return 'Included: $included of $total assets';
   }
 
   @override
@@ -116,7 +115,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String categoriesCountLabel(int count) {
-    return '$count categories';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '$count category',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -101,10 +101,10 @@ abstract class AppLocalizations {
   /// **'Vlasne'**
   String get appTitle;
 
-  /// Title of the main Net Worth dashboard
+  /// Title of the main Net Worth overview dashboard
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
+  /// **'Overview'**
   String get dashboardTitle;
 
   /// Banner shown when the device is offline and editing is disabled
@@ -143,10 +143,10 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancelAction;
 
-  /// Navigation label for the Dashboard tab
+  /// Navigation label for the Overview tab
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
+  /// **'Overview'**
   String get navDashboard;
 
   /// Navigation label for the Accounts tab
@@ -248,13 +248,13 @@ abstract class AppLocalizations {
   /// Subtitle under the Net Worth dashboard header
   ///
   /// In en, this message translates to:
-  /// **'Consolidated wealth and cash flow across UAH, USD, and EUR.'**
+  /// **'Consolidated capital and cash flow'**
   String get netWorthSubtitle;
 
   /// Badge showing how many assets are included when a filter is active
   ///
   /// In en, this message translates to:
-  /// **'Filter: {included} of {total} assets included'**
+  /// **'Included: {included} of {total} assets'**
   String netWorthFilterIndicator(int included, int total);
 
   /// Badge showing all assets are included in Net Worth
@@ -290,7 +290,7 @@ abstract class AppLocalizations {
   /// Count of capital categories displayed in the card header
   ///
   /// In en, this message translates to:
-  /// **'{count} categories'**
+  /// **'{count, plural, =1{{count} category} other{{count} categories}}'**
   String categoriesCountLabel(int count);
 
   /// Capital category name for liquid accounts

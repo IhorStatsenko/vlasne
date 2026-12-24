@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_colors.dart';
 import '../../../core/theme/vlasne_typography.dart';
+import '../../../core/utils/decimal_utils.dart';
 import '../../../core/utils/fx_conversion_utils.dart';
 import '../../../core/utils/vlasne_formatters.dart';
 import '../../../core/widgets/widgets.dart';
@@ -71,6 +74,8 @@ class DashboardScreen extends ConsumerWidget {
     final fxConverter = ref.watch(fxConverterProvider);
     final usdToUah = fxConverter?.usdToUah ?? Decimal.one;
     final eurToUah = fxConverter?.eurToUah ?? Decimal.one;
+    final isDesktopGrid =
+        MediaQuery.sizeOf(context).width >= VlasneBreakpoints.dashboardDesktop;
     final isExpanded =
         MediaQuery.sizeOf(context).width >= VlasneBreakpoints.expanded;
 
@@ -143,27 +148,50 @@ class DashboardScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _DashboardHeader(
+                  isDesktopGrid: isDesktopGrid,
                   isExpanded: isExpanded,
                   onRefresh: refreshRates,
                   onAddOperation: onAddOperation,
                 ),
                 SizedBox(
-                  height: isExpanded ? VlasneSpacing.xl : VlasneSpacing.lg,
+                  height: isDesktopGrid ? VlasneSpacing.xl : VlasneSpacing.lg,
                 ),
-                if (isExpanded) ...<Widget>[
-                  heroCard,
-                  const SizedBox(height: VlasneSpacing.xl),
-                  AdaptiveTwoColumnRow(
-                    first: capitalCard,
-                    second: ratesCard,
+                if (isDesktopGrid) ...<Widget>[
+                  // Desktop/Tablet (>= 768px):
+                  // Row 1: ~67% Net Worth (flex: 2) / ~33% Currency Rates (flex: 1)
+                  IntrinsicHeight(
+                    key: const ValueKey<String>('dashboard_desktop_row_1'),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Expanded(flex: 2, child: heroCard),
+                        const SizedBox(width: VlasneSpacing.lg),
+                        Expanded(flex: 1, child: ratesCard),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: VlasneSpacing.xl),
-                  AdaptiveTwoColumnRow(
-                    first: upcomingCard,
-                    second: recentCard,
+                  const SizedBox(height: VlasneSpacing.lg),
+                  // Row 2: 50% Capital Structure / 50% Cash Flow + Recent Operations
+                  Row(
+                    key: const ValueKey<String>('dashboard_desktop_row_2'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(child: capitalCard),
+                      const SizedBox(width: VlasneSpacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            upcomingCard,
+                            const SizedBox(height: VlasneSpacing.lg),
+                            recentCard,
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ] else ...<Widget>[
-                  // Mobile order: Hero -> Capital Structure -> Upcoming ->
+                  // Mobile (< 768px): Hero -> Capital Structure -> Upcoming ->
                   // Recent Operations -> Currency Rates strictly at bottom.
                   heroCard,
                   const SizedBox(height: VlasneSpacing.lg),
@@ -247,11 +275,13 @@ class DashboardScreen extends ConsumerWidget {
 
 class _DashboardHeader extends StatelessWidget {
   const _DashboardHeader({
+    required this.isDesktopGrid,
     required this.isExpanded,
     required this.onRefresh,
     this.onAddOperation,
   });
 
+  final bool isDesktopGrid;
   final bool isExpanded;
   final Future<void> Function() onRefresh;
   final VoidCallback? onAddOperation;
@@ -270,7 +300,7 @@ class _DashboardHeader extends StatelessWidget {
             children: <Widget>[
               Text(
                 l10n.dashboardTitle,
-                style: (isExpanded
+                style: (isDesktopGrid
                         ? theme.textTheme.headlineMedium
                         : theme.textTheme.titleLarge)
                     ?.copyWith(fontWeight: FontWeight.w700),
@@ -338,11 +368,44 @@ class _NetWorthHeroCard extends StatelessWidget {
         padding: const EdgeInsets.all(VlasneSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
+            // Top row: unified widget title + currency switcher pill (same on Desktop & Mobile).
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: VlasneSpacing.md,
+              runSpacing: VlasneSpacing.sm,
+              children: <Widget>[
+                Text(
+                  l10n.netWorthTitle,
+                  style: VlasneTypography.cardTitle(context),
+                ),
+                _CurrencyPillSwitcher(
+                  selected: baseCurrency,
+                  onSelected: onBaseCurrencySelected,
+                ),
+              ],
+            ),
+            const SizedBox(height: VlasneSpacing.lg),
+            // Middle row: primary tabular amount + approximate equivalent below.
+            MoneyAmountText(
+              amount: summary.netWorthInBase,
+              currencyCode: baseCurrency.code,
+              equivalentAmount: summary.equivalentNetWorth,
+              equivalentCurrency: summary.secondaryCurrencyCode,
+              style: VlasneTypography.netWorthHero(context),
+              equivalentStyle: VlasneTypography.amountMedium(context).copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.start,
+            ),
+            const SizedBox(height: VlasneSpacing.lg),
+            // Bottom row: inclusion filter badge (plus optional 30d delta pill when provided).
+            Wrap(
+              alignment: WrapAlignment.start,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: VlasneSpacing.sm,
               runSpacing: VlasneSpacing.sm,
               children: <Widget>[
                 InkWell(
@@ -392,30 +455,7 @@ class _NetWorthHeroCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                _CurrencyPillSwitcher(
-                  selected: baseCurrency,
-                  onSelected: onBaseCurrencySelected,
-                ),
               ],
-            ),
-            const SizedBox(height: VlasneSpacing.lg),
-            Text(
-              l10n.netWorthTitle,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: VlasneSpacing.xs),
-            MoneyAmountText(
-              amount: summary.netWorthInBase,
-              currencyCode: baseCurrency.code,
-              equivalentAmount: summary.equivalentNetWorth,
-              equivalentCurrency: summary.secondaryCurrencyCode,
-              style: VlasneTypography.netWorthHero(context),
-              equivalentStyle: VlasneTypography.amountMedium(context).copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.start,
             ),
           ],
         ),
@@ -501,43 +541,234 @@ class _CapitalStructureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final assetItems = breakdown
+        .where((item) => item.key != CapitalCategoryKey.loans)
+        .toList(growable: false);
+    CapitalBreakdownItem? loansItem;
+    for (final item in breakdown) {
+      if (item.key == CapitalCategoryKey.loans) {
+        loansItem = item;
+        break;
+      }
+    }
 
     return VlasneSectionCard(
       title: l10n.capitalStructureTitle,
-      trailing: Text(
-        l10n.categoriesCountLabel(breakdown.length),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final columns = constraints.maxWidth >= 700
-              ? 3
-              : (constraints.maxWidth >= 420 ? 2 : 1);
-          final tileWidth = columns == 1
-              ? constraints.maxWidth
-              : (constraints.maxWidth - (VlasneSpacing.md * (columns - 1))) /
-                    columns;
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Center(
+            child: _CapitalDonutChart(
+              key: const ValueKey<String>('capital_donut_chart'),
+              items: assetItems,
+              centerLabel: l10n.categoriesCountLabel(assetItems.length),
+            ),
+          ),
+          const SizedBox(height: VlasneSpacing.lg),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final columns = constraints.maxWidth >= 360 ? 2 : 1;
+              final tileWidth = columns == 1
+                  ? constraints.maxWidth
+                  : (constraints.maxWidth -
+                            (VlasneSpacing.sm * (columns - 1))) /
+                        columns;
 
-          return Wrap(
-            spacing: VlasneSpacing.md,
-            runSpacing: VlasneSpacing.md,
-            children: breakdown.map((CapitalBreakdownItem item) {
-              return SizedBox(
-                width: tileWidth,
-                child: _CapitalBreakdownTile(
-                  item: item,
-                  baseCurrencyCode: baseCurrency.code,
-                  secondaryCurrencyCode: secondaryCurrencyCode,
-                ),
+              return Wrap(
+                spacing: VlasneSpacing.sm,
+                runSpacing: VlasneSpacing.sm,
+                children: assetItems.map((CapitalBreakdownItem item) {
+                  return SizedBox(
+                    width: tileWidth,
+                    child: _CapitalBreakdownTile(
+                      item: item,
+                      baseCurrencyCode: baseCurrency.code,
+                      secondaryCurrencyCode: secondaryCurrencyCode,
+                    ),
+                  );
+                }).toList(growable: false),
               );
-            }).toList(growable: false),
-          );
-        },
+            },
+          ),
+          if (loansItem != null) ...<Widget>[
+            const SizedBox(height: VlasneSpacing.md),
+            const Divider(height: 1),
+            const SizedBox(height: VlasneSpacing.md),
+            _LoansLiabilityRow(
+              key: const ValueKey<String>('capital_loans_row'),
+              item: loansItem,
+              baseCurrencyCode: baseCurrency.code,
+              secondaryCurrencyCode: secondaryCurrencyCode,
+            ),
+          ],
+        ],
       ),
     );
+  }
+}
+
+/// Okabe–Ito colorblind-safe palette for Capital Structure categories.
+Color _categoryColor(BuildContext context, CapitalCategoryKey key) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return switch (key) {
+    CapitalCategoryKey.liquidAccounts =>
+      isDark ? const Color(0xFF4DB6AC) : const Color(0xFF0F4C5C),
+    CapitalCategoryKey.deposits => const Color(0xFF0072B2),
+    CapitalCategoryKey.ovdp => const Color(0xFF56B4E9),
+    CapitalCategoryKey.stocks => const Color(0xFFE69F00),
+    CapitalCategoryKey.crypto => const Color(0xFFCC79A7),
+    CapitalCategoryKey.loans => const Color(0xFFD55E00),
+  };
+}
+
+class _CapitalDonutChart extends StatelessWidget {
+  const _CapitalDonutChart({
+    super.key,
+    required this.items,
+    required this.centerLabel,
+  });
+
+  final List<CapitalBreakdownItem> items;
+  final String centerLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    var totalPositive = Decimal.zero;
+    for (final item in items) {
+      if (item.included && item.amountInBase > Decimal.zero) {
+        totalPositive = DecimalUtils.add(totalPositive, item.amountInBase);
+      }
+    }
+
+    final segments = <_DonutSegment>[];
+    if (totalPositive > Decimal.zero) {
+      for (final item in items) {
+        if (item.included && item.amountInBase > Decimal.zero) {
+          final fraction = DecimalUtils.divide(
+            item.amountInBase,
+            totalPositive,
+            scale: 6,
+          );
+          segments.add(
+            _DonutSegment(
+              fraction: fraction.toDouble(),
+              color: _categoryColor(context, item.key),
+            ),
+          );
+        }
+      }
+    }
+
+    return SizedBox(
+      width: 176,
+      height: 176,
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          CustomPaint(
+            size: const Size.square(176),
+            painter: _DonutChartPainter(
+              segments: segments,
+              trackColor: theme.colorScheme.surfaceContainerHigh,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: VlasneSpacing.xl),
+            child: Text(
+              centerLabel,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DonutSegment {
+  const _DonutSegment({
+    required this.fraction,
+    required this.color,
+  });
+
+  final double fraction;
+  final Color color;
+}
+
+class _DonutChartPainter extends CustomPainter {
+  const _DonutChartPainter({
+    required this.segments,
+    required this.trackColor,
+  });
+
+  final List<_DonutSegment> segments;
+  final Color trackColor;
+
+  static const double _strokeWidth = 22;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.shortestSide - _strokeWidth) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _strokeWidth
+      ..isAntiAlias = true;
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (segments.isEmpty) {
+      return;
+    }
+
+    var startAngle = -math.pi / 2;
+    const fullCircle = math.pi * 2;
+    final gapAngle = segments.length > 1 ? 0.035 : 0.0;
+
+    for (final segment in segments) {
+      final rawSweep = segment.fraction * fullCircle;
+      if (rawSweep <= 0) {
+        continue;
+      }
+      final sweep = math.max(0.01, rawSweep - gapAngle);
+      final paint = Paint()
+        ..color = segment.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _strokeWidth
+        ..strokeCap = StrokeCap.butt
+        ..isAntiAlias = true;
+      canvas.drawArc(
+        rect,
+        startAngle + (gapAngle / 2),
+        sweep,
+        false,
+        paint,
+      );
+      startAngle += rawSweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DonutChartPainter oldDelegate) {
+    if (oldDelegate.trackColor != trackColor ||
+        oldDelegate.segments.length != segments.length) {
+      return true;
+    }
+    for (var i = 0; i < segments.length; i++) {
+      if (oldDelegate.segments[i].fraction != segments[i].fraction ||
+          oldDelegate.segments[i].color != segments[i].color) {
+        return true;
+      }
+    }
+    return false;
   }
 }
 
@@ -557,18 +788,7 @@ class _CapitalBreakdownTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = context.vlasneColors;
-    final barColor = switch (item.key) {
-      CapitalCategoryKey.liquidAccounts ||
-      CapitalCategoryKey.stocks => theme.colorScheme.primary,
-      CapitalCategoryKey.deposits => colors.income,
-      CapitalCategoryKey.ovdp => colors.transfer,
-      CapitalCategoryKey.crypto => colors.pending,
-      CapitalCategoryKey.loans => colors.expense,
-    };
-
-    final clampedProgress = item.included
-        ? (item.sharePercent.abs().clamp(0, 100) / 100.0)
-        : 0.0;
+    final dotColor = _categoryColor(context, item.key);
 
     return Opacity(
       opacity: item.included ? 1.0 : 0.55,
@@ -584,6 +804,15 @@ class _CapitalBreakdownTile extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: VlasneSpacing.sm),
                 Expanded(
                   child: Text(
                     _categoryLabel(l10n, item.key),
@@ -599,21 +828,13 @@ class _CapitalBreakdownTile extends StatelessWidget {
                       ? '${item.sharePercent}%'
                       : l10n.excludedFromNetWorthBadge,
                   style: VlasneTypography.amountSecondary(context).copyWith(
-                    color: item.included ? barColor : theme.colorScheme.outline,
+                    color: item.included
+                        ? theme.colorScheme.onSurfaceVariant
+                        : theme.colorScheme.outline,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: VlasneSpacing.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(VlasneRadii.pill),
-              child: LinearProgressIndicator(
-                value: clampedProgress,
-                minHeight: 6,
-                backgroundColor: theme.colorScheme.surfaceContainerHigh,
-                valueColor: AlwaysStoppedAnimation<Color>(barColor),
-              ),
             ),
             const SizedBox(height: VlasneSpacing.sm),
             MoneyAmountText(
@@ -625,6 +846,72 @@ class _CapitalBreakdownTile extends StatelessWidget {
                   ? MoneyTone.expense
                   : MoneyTone.neutral,
               textAlign: TextAlign.start,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoansLiabilityRow extends StatelessWidget {
+  const _LoansLiabilityRow({
+    super.key,
+    required this.item,
+    required this.baseCurrencyCode,
+    required this.secondaryCurrencyCode,
+  });
+
+  final CapitalBreakdownItem item;
+  final String baseCurrencyCode;
+  final String secondaryCurrencyCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = context.vlasneColors;
+    final dotColor = _categoryColor(context, CapitalCategoryKey.loans);
+
+    return Opacity(
+      opacity: item.included ? 1.0 : 0.55,
+      child: Container(
+        padding: const EdgeInsets.all(VlasneSpacing.md),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(VlasneRadii.input),
+          border: Border.all(color: colors.cardBorder),
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: VlasneSpacing.sm),
+            Expanded(
+              child: Text(
+                _categoryLabel(l10n, item.key),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: VlasneSpacing.sm),
+            MoneyAmountText(
+              amount: item.amountInBase,
+              currencyCode: baseCurrencyCode,
+              equivalentAmount: item.equivalentAmount,
+              equivalentCurrency: secondaryCurrencyCode,
+              tone: item.amountInBase < Decimal.zero
+                  ? MoneyTone.expense
+                  : MoneyTone.neutral,
+              textAlign: TextAlign.end,
             ),
           ],
         ),

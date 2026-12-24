@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/vlasne_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../sync/providers/sync_providers.dart';
 import 'privacy_policy_modal.dart';
@@ -91,23 +92,8 @@ class _WelcomeModalState extends ConsumerState<WelcomeModal> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Center(
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary,
-                      borderRadius: BorderRadius.circular(VlasneRadii.card),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      'V²',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: colorScheme.onPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                const Center(
+                  child: VlasneLogo(size: 56),
                 ),
                 const SizedBox(height: VlasneSpacing.lg),
                 Text(

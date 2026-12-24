@@ -37,33 +37,20 @@ class CurrencyRatesCard extends ConsumerWidget {
 
     return VlasneSectionCard(
       title: l10n.currencyRatesTitle,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (fxState != null && fxState.hasQuotes && fxState.isFromCache)
-            _CacheStatusBadge(
-              key: const ValueKey<String>('fx_cache_badge'),
-              isFallback: fxState.errorMessage != null,
-              label: fxState.errorMessage != null
-                  ? l10n.fxFallbackBadge
-                  : l10n.fxCacheBadge,
-            ),
-          IconButton(
-            key: const ValueKey<String>('fx_refresh_button'),
-            tooltip: l10n.refreshAction,
-            onPressed: isLoading ? null : () => controller.refresh(force: true),
-            icon: isLoading
-                ? SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: theme.colorScheme.primary,
-                    ),
-                  )
-                : const Icon(Icons.refresh_rounded, size: 18),
-          ),
-        ],
+      trailing: IconButton(
+        key: const ValueKey<String>('fx_refresh_button'),
+        tooltip: l10n.refreshAction,
+        onPressed: isLoading ? null : () => controller.refresh(force: true),
+        icon: isLoading
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: theme.colorScheme.primary,
+                ),
+              )
+            : const Icon(Icons.refresh_rounded, size: 18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,20 +58,25 @@ class CurrencyRatesCard extends ConsumerWidget {
           Wrap(
             spacing: VlasneSpacing.xs,
             runSpacing: VlasneSpacing.xs,
-            children: FxRateSource.values
-                .map((FxRateSource source) {
-                  final isSelected = source == activeSource;
-                  return ChoiceChip(
-                    key: ValueKey<String>('fx_source_${source.wireValue}'),
-                    label: Text(VlasneFormatters.fxSourceLabel(l10n, source)),
-                    selected: isSelected,
-                    onSelected: (_) async {
-                      await controller.selectSource(source);
-                      ref.read(syncControllerProvider.notifier).schedulePush();
-                    },
-                  );
-                })
-                .toList(growable: false),
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              _FxSourceDropdown(
+                activeSource: activeSource,
+                onSelected: (FxRateSource source) async {
+                  await controller.selectSource(source);
+                  ref.read(syncControllerProvider.notifier).schedulePush();
+                },
+              ),
+              if (fxState != null && fxState.hasQuotes && fxState.isFromCache)
+                _CacheStatusBadge(
+                  key: const ValueKey<String>('fx_cache_badge'),
+                  isFallback: fxState.errorMessage != null,
+                  label: fxState.errorMessage != null
+                      ? l10n.fxFallbackBadge
+                      : l10n.fxCacheBadge,
+                ),
+            ],
           ),
           const SizedBox(height: VlasneSpacing.md),
           const Divider(),
@@ -178,6 +170,100 @@ class CurrencyRatesCard extends ConsumerWidget {
   }
 }
 
+class _FxSourceDropdown extends StatelessWidget {
+  const _FxSourceDropdown({
+    required this.activeSource,
+    required this.onSelected,
+  });
+
+  final FxRateSource activeSource;
+  final ValueChanged<FxRateSource> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = context.vlasneColors;
+    final activeLabel = VlasneFormatters.fxSourceLabel(l10n, activeSource);
+
+    return PopupMenuButton<FxRateSource>(
+      key: const ValueKey<String>('fx_source_dropdown'),
+      initialValue: activeSource,
+      tooltip: l10n.currencyRatesTitle,
+      position: PopupMenuPosition.under,
+      onSelected: onSelected,
+      itemBuilder: (BuildContext context) {
+        return FxRateSource.values
+            .map((FxRateSource source) {
+              final isSelected = source == activeSource;
+              return PopupMenuItem<FxRateSource>(
+                key: ValueKey<String>('fx_source_${source.wireValue}'),
+                value: source,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 20,
+                      child: isSelected
+                          ? Icon(
+                              Icons.check_rounded,
+                              size: 16,
+                              color: theme.colorScheme.primary,
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: VlasneSpacing.xs),
+                    Text(
+                      VlasneFormatters.fxSourceLabel(l10n, source),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            })
+            .toList(growable: false);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: VlasneSpacing.sm,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(VlasneRadii.pill),
+          border: Border.all(color: colors.cardBorder),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Flexible(
+              child: Text(
+                activeLabel,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurface,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 2),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 16,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CacheStatusBadge extends StatelessWidget {
   const _CacheStatusBadge({
     super.key,
@@ -203,7 +289,6 @@ class _CacheStatusBadge extends StatelessWidget {
         : colors.cardBorder;
 
     return Container(
-      margin: const EdgeInsets.only(right: VlasneSpacing.xs),
       padding: const EdgeInsets.symmetric(
         horizontal: VlasneSpacing.sm,
         vertical: 2,
@@ -241,27 +326,46 @@ class _FxRateRow extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
+          flex: 2,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
                 pairLabel,
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               Text(
                 subtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
         ),
-        Text(
-          value,
-          style: VlasneTypography.amountMedium(context),
+        const SizedBox(width: VlasneSpacing.sm),
+        Expanded(
+          flex: 3,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                style: VlasneTypography.amountMedium(context),
+                textAlign: TextAlign.right,
+                maxLines: 1,
+              ),
+            ),
+          ),
         ),
       ],
     );

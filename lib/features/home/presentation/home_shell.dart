@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/providers/sync_banner_provider.dart';
 import '../../../core/theme/app_tokens.dart';
-import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/theme/vlasne_colors.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
@@ -17,6 +16,7 @@ import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../sync/models/backup_envelope.dart';
 import '../../sync/providers/sync_providers.dart';
+import 'profile_avatar_button.dart';
 
 /// Holds the currently selected root tab index inside [HomeShell].
 class HomeTabNotifier extends Notifier<int> {
@@ -160,8 +160,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           );
 
     final mobileAppBar = isExpanded ? null : _buildMobileAppBar(context, ref);
-    final railLeading = isExpanded ? _buildBrandBadge(context) : null;
-    final railTrailing = isExpanded ? _buildRailThemeToggle(context, ref) : null;
+    final railLeading = isExpanded
+        ? const Padding(
+            padding: EdgeInsets.only(bottom: VlasneSpacing.lg),
+            child: VlasneLogo(size: 40),
+          )
+        : null;
+    final railTrailing = isExpanded ? _buildRailProfileAvatar(context, ref) : null;
 
     void onDestinationSelected(int index) {
       ref.read(homeTabProvider.notifier).selectTab(index);
@@ -256,7 +261,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
       title: Row(
         children: <Widget>[
-          _buildBrandBadge(context, size: 32),
+          const VlasneLogo(size: 32),
           const SizedBox(width: VlasneSpacing.sm),
           Text(
             l10n.appTitle,
@@ -268,52 +273,30 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
       actions: <Widget>[
         Padding(
-          padding: const EdgeInsets.only(right: VlasneSpacing.sm),
-          child: IconButton.outlined(
-            tooltip: l10n.toggleThemeTooltip,
-            onPressed: () => _cycleThemeMode(context, ref),
-            icon: const Icon(Icons.contrast_rounded, size: 18),
+          padding: const EdgeInsets.only(right: VlasneSpacing.lg),
+          child: Center(
+            child: ProfileAvatarButton(
+              placement: ProfilePopoverPlacement.belowAppBar,
+              size: 34,
+              onSignOut: () => _signOut(ref),
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildBrandBadge(BuildContext context, {double size = 40}) {
-    final theme = Theme.of(context);
-    return Container(
-      width: size,
-      height: size,
-      margin: size == 40
-          ? const EdgeInsets.only(bottom: VlasneSpacing.lg)
-          : EdgeInsets.zero,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary,
-        borderRadius: BorderRadius.circular(VlasneRadii.input),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        'V²',
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.colorScheme.onPrimary,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRailThemeToggle(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final button = IconButton.outlined(
-      tooltip: l10n.toggleThemeTooltip,
-      onPressed: () => _cycleThemeMode(context, ref),
-      icon: const Icon(Icons.contrast_rounded, size: 20),
+  Widget _buildRailProfileAvatar(BuildContext context, WidgetRef ref) {
+    final avatar = ProfileAvatarButton(
+      placement: ProfilePopoverPlacement.besideRailBottom,
+      size: 38,
+      onSignOut: () => _signOut(ref),
     );
 
     if (MediaQuery.sizeOf(context).height < 520) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: VlasneSpacing.md),
-        child: button,
+        child: avatar,
       );
     }
 
@@ -322,22 +305,15 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         alignment: Alignment.bottomCenter,
         child: Padding(
           padding: const EdgeInsets.only(bottom: VlasneSpacing.lg),
-          child: button,
+          child: avatar,
         ),
       ),
     );
   }
 
-  void _cycleThemeMode(BuildContext context, WidgetRef ref) {
-    final current = ref.read(themeModeProvider);
-    final brightness = Theme.of(context).brightness;
-    final next = switch (current) {
-      ThemeMode.system =>
-        brightness == Brightness.dark ? ThemeMode.light : ThemeMode.dark,
-      ThemeMode.light => ThemeMode.dark,
-      ThemeMode.dark => ThemeMode.light,
-    };
-    ref.read(themeModeProvider.notifier).setThemeMode(next);
+  void _signOut(WidgetRef ref) {
+    ref.read(homeTabProvider.notifier).selectTab(0);
+    ref.read(googleAuthControllerProvider.notifier).signOut();
   }
 
   Future<void> _showQuickActionModal(BuildContext context) {

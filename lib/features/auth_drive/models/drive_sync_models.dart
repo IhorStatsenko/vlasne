@@ -23,6 +23,7 @@ class GoogleAuthState {
     required this.status,
     this.email,
     this.displayName,
+    this.photoUrl,
     this.accessToken,
     this.errorMessage,
   });
@@ -32,6 +33,7 @@ class GoogleAuthState {
       : status = GoogleAuthStatus.unauthenticated,
         email = null,
         displayName = null,
+        photoUrl = null,
         accessToken = null,
         errorMessage = null;
 
@@ -43,6 +45,9 @@ class GoogleAuthState {
 
   /// Signed-in Google account display name, if available.
   final String? displayName;
+
+  /// Signed-in Google account profile photo URL, if available.
+  final String? photoUrl;
 
   /// Active OAuth 2.0 bearer access token for `drive.appdata`.
   final String? accessToken;
@@ -60,6 +65,8 @@ class GoogleAuthState {
     bool clearEmail = false,
     String? displayName,
     bool clearDisplayName = false,
+    String? photoUrl,
+    bool clearPhotoUrl = false,
     String? accessToken,
     bool clearAccessToken = false,
     String? errorMessage,
@@ -69,6 +76,7 @@ class GoogleAuthState {
       status: status ?? this.status,
       email: clearEmail ? null : (email ?? this.email),
       displayName: clearDisplayName ? null : (displayName ?? this.displayName),
+      photoUrl: clearPhotoUrl ? null : (photoUrl ?? this.photoUrl),
       accessToken: clearAccessToken ? null : (accessToken ?? this.accessToken),
       errorMessage:
           clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
@@ -84,19 +92,26 @@ class GoogleAuthState {
         other.status == status &&
         other.email == email &&
         other.displayName == displayName &&
+        other.photoUrl == photoUrl &&
         other.accessToken == accessToken &&
         other.errorMessage == errorMessage;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(status, email, displayName, accessToken, errorMessage);
+  int get hashCode => Object.hash(
+    status,
+    email,
+    displayName,
+    photoUrl,
+    accessToken,
+    errorMessage,
+  );
 
   @override
   String toString() =>
       'GoogleAuthState(status: $status, email: $email, '
-      'displayName: $displayName, hasAccessToken: ${accessToken != null}, '
-      'errorMessage: $errorMessage)';
+      'displayName: $displayName, hasPhotoUrl: ${photoUrl != null}, '
+      'hasAccessToken: ${accessToken != null}, errorMessage: $errorMessage)';
 }
 
 /// Metadata for a backup file stored in Google Drive `appDataFolder`.

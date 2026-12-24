@@ -62,7 +62,13 @@
     * `LoginModal`: вхід через Google, посилання для створення Google-акаунта (`url_launcher`), суворий офлайн-стан (блокує кнопку входу з повторною перевіркою з’єднання), повідомлення про перехоплення *«Сесія активна на іншому пристрої. Для продовження виконайте вхід повторно.» / “Session is active on another device. Please sign in again to continue.”*, а також модальне вікно створення першого рахунку після ініціалізації нової БД на Google Drive.
     * Миттєва детекція перехоплення сесії при поверненні фокусу (`AppLifecycleState.resumed` / Web `window.focus` & `visibilitychange`) і перед мутаціями (`ensureWritableAsync()`), автоматичне закриття всіх відкритих форм на root `Navigator` та скидання активної вкладки на `DashboardScreen` (`0`).
   * Верифікація: `flutter gen-l10n`, `flutter analyze` (без зауважень), `flutter test` (усі тести зелені).
-* [ ] **Модуль `04_02_fix02`: Запланований UI/UX polish pass** *(майбутня ітерація перед переходом до `04_03`)*.
+* [x] **Модуль `04_02_fix02`: UI/UX polish pass (Огляд, логотип V², Profile Popover, Donut Chart, FX dropdown)**
+  * Vector app logo (`VlasneLogo`): single theme-agnostic `assets/images/vlasne_logo.svg` via `flutter_svg` (transparent background, white `V²` glyph tinted dynamically via `colorScheme.primary` / `onPrimary`).
+  * Navigation Shell & Profile Popover: renamed first tab/header from "Дашборд" / "Dashboard" to **"Огляд"** / **"Overview"** with subtitle **"Консолідований капітал і грошовий потік"**; removed theme toggle button from `NavigationRail` / Mobile Top App Bar (theme stays in `SettingsScreen`). Added circular `ProfileAvatarButton` (fetches `photoLink` from Google Drive `about.get` on Web without extra OAuth scopes; deterministic `codeUnits`-hash fallback color + white initial when no photo) with compact popover (Avatar/Name/Email -> "Вийти" -> "Політика конфіденційності").
+  * Dashboard layout (`768px` breakpoint): Desktop (`>= 768`) 67%/33% top row (`Власний капітал` / `Курси валют`) and 50%/50% second row (`Структура капіталу` left; `Найближчий Cash Flow` + `Останні операції` stacked right). Mobile (`< 768`) vertical stack with `Курси валют` at the bottom. Unified card header typography (`title-lg` 18px Desktop / `title-md` 15px Mobile).
+  * Capital Structure: replaced progress bars with a `Decimal`-based **Donut Chart** showing positive asset categories in Okabe–Ito colorblind-safe palette (matching `8px` dots, no bars) and separated `Кредити` liability below a divider.
+  * Currency Rates (`CurrencyRatesCard`): replaced 3 bank filter chips with a single compact interactive dropdown pill (`PopupMenuButton<FxRateSource>`) and aligned rate numbers flush-right with `FittedBox` / `tabularFigures` (zero overflow at `768px`/`1024px`).
+  * Verified: `flutter gen-l10n`, `flutter analyze` (No issues found), `flutter test` (122/122 passed), manual QA on Web and Android passed.
 
 ---
 

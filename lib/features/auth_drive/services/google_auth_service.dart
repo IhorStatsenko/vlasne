@@ -45,6 +45,7 @@ class GoogleAuthService {
   String? _cachedAccessToken;
   String? _cachedEmail;
   String? _cachedDisplayName;
+  String? _cachedPhotoUrl;
   bool _isSignInInProgress = false;
 
   /// Stream of authentication state updates emitted by platform sign-in events
@@ -92,6 +93,7 @@ class GoogleAuthService {
         _currentAccount = user;
         _cachedEmail = _nonEmpty(user.email) ?? _cachedEmail;
         _cachedDisplayName = _nonEmpty(user.displayName) ?? _cachedDisplayName;
+        _cachedPhotoUrl = _nonEmpty(user.photoUrl) ?? _cachedPhotoUrl;
         // Do not transition to authenticated until an access token is acquired
         // from authorizeScopes(); signIn() emits the complete state once done.
         if (_isSignInInProgress || _cachedAccessToken == null) {
@@ -102,6 +104,7 @@ class GoogleAuthService {
             status: GoogleAuthStatus.authenticated,
             email: _cachedEmail,
             displayName: _cachedDisplayName,
+            photoUrl: _cachedPhotoUrl,
             accessToken: _cachedAccessToken,
           ),
         );
@@ -277,13 +280,13 @@ class GoogleAuthService {
     }
   }
 
-  /// Fetches the user's `emailAddress` and `displayName` from Drive `about.get`
-  /// when not provided by the sign-in SDK (e.g. Web `authorizeScopes`).
+  /// Fetches the user's `emailAddress`, `displayName`, and `photoLink` from
+  /// Drive `about.get` when not provided by the sign-in SDK (e.g. Web
+  /// `authorizeScopes`).
   ///
   /// Uses only the already-granted `drive.appdata` access token.
-  Future<({String? email, String? displayName})?> fetchDriveUserInfo(
-    String accessToken,
-  ) async {
+  Future<({String? email, String? displayName, String? photoUrl})?>
+  fetchDriveUserInfo(String accessToken) async {
     if (accessToken.trim().isEmpty) {
       return null;
     }
@@ -291,7 +294,7 @@ class GoogleAuthService {
       final Uri uri = Uri.https(
         'www.googleapis.com',
         '/drive/v3/about',
-        <String, String>{'fields': 'user(emailAddress,displayName)'},
+        <String, String>{'fields': 'user(emailAddress,displayName,photoLink)'},
       );
       final http.Response response = await _httpClient.get(
         uri,
@@ -312,13 +315,17 @@ class GoogleAuthService {
 
       final String? email = _nonEmpty(userObj['emailAddress'] as String?);
       final String? displayName = _nonEmpty(userObj['displayName'] as String?);
+      final String? photoUrl = _nonEmpty(userObj['photoLink'] as String?);
       if (email != null) {
         _cachedEmail = email;
       }
       if (displayName != null) {
         _cachedDisplayName = displayName;
       }
-      return (email: email, displayName: displayName);
+      if (photoUrl != null) {
+        _cachedPhotoUrl = photoUrl;
+      }
+      return (email: email, displayName: displayName, photoUrl: photoUrl);
     } catch (_) {
       // Best-effort profile enrichment: never fail auth if about.get fails.
       return null;
@@ -372,20 +379,27 @@ class GoogleAuthService {
     String? email = _nonEmpty(_currentAccount?.email) ?? _cachedEmail;
     String? displayName =
         _nonEmpty(_currentAccount?.displayName) ?? _cachedDisplayName;
+    String? photoUrl =
+        _nonEmpty(_currentAccount?.photoUrl) ?? _cachedPhotoUrl;
 
-    if (email == null && accessToken != null && accessToken.isNotEmpty) {
+    if ((email == null || photoUrl == null) &&
+        accessToken != null &&
+        accessToken.isNotEmpty) {
       final profile = await fetchDriveUserInfo(accessToken);
       email = profile?.email ?? email;
       displayName = profile?.displayName ?? displayName;
+      photoUrl = profile?.photoUrl ?? photoUrl;
     }
 
     _cachedEmail = email;
     _cachedDisplayName = displayName;
+    _cachedPhotoUrl = photoUrl;
 
     return GoogleAuthState(
       status: GoogleAuthStatus.authenticated,
       email: email,
       displayName: displayName,
+      photoUrl: photoUrl,
       accessToken: accessToken,
     );
   }
@@ -404,6 +418,7 @@ class GoogleAuthService {
     _cachedAccessToken = null;
     _cachedEmail = null;
     _cachedDisplayName = null;
+    _cachedPhotoUrl = null;
   }
 
   String? _nonEmpty(String? value) {
