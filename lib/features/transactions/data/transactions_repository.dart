@@ -407,11 +407,12 @@ class TransactionsRepository {
       final targetAccountId = accountId ?? existing.accountId;
       final targetAccount = await _requireAccount(targetAccountId);
 
-      // Reverse old balance impact.
+      // Reverse old balance impact (skip constraint until new delta is applied).
       await _accountsRepository.applyBalanceDelta(
         existing.accountId,
         -existing.signedDelta,
         updatedAt: now,
+        validateConstraint: existing.accountId != targetAccountId,
       );
 
       final roundedAmount = DecimalUtils.round(amount.abs());
@@ -690,11 +691,13 @@ class TransactionsRepository {
         oldOut.accountId,
         -oldOut.signedDelta,
         updatedAt: now,
+        validateConstraint: false,
       );
       await _accountsRepository.applyBalanceDelta(
         oldIn.accountId,
         -oldIn.signedDelta,
         updatedAt: now,
+        validateConstraint: false,
       );
 
       // Update both linked legs.

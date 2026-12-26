@@ -80,6 +80,10 @@
   "@addAccountAction": {
     "description": "Button label to create a new liquid account"
   },
+  "addShortAction": "Add",
+  "@addShortAction": {
+    "description": "Compact button label to add a new account on narrow screens"
+  },
   "viewAllAction": "View all",
   "@viewAllAction": {
     "description": "Link label to view all items in a section"
@@ -251,9 +255,17 @@
   "@accountsTitle": {
     "description": "Title of the Accounts screen"
   },
-  "accountsSubtitle": "Liquid balances across cards, bank accounts, cash, and envelopes.",
+  "accountsSubtitle": "Liquid balances: cash, cards, accounts, and other savings. Total in Net Worth: {amount} {currency}",
   "@accountsSubtitle": {
-    "description": "Subtitle on the Accounts screen"
+    "description": "Subtitle on the Accounts screen including total in Net Worth",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
   },
   "totalIncludedLabel": "Total included",
   "@totalIncludedLabel": {
@@ -263,21 +275,203 @@
   "@accountTypeCash": {
     "description": "Account type label for cash"
   },
-  "accountTypeCard": "Card",
-  "@accountTypeCard": {
-    "description": "Account type label for payment card"
+  "accountTypeDebitCard": "Debit Card",
+  "@accountTypeDebitCard": {
+    "description": "Account type label for debit card"
+  },
+  "accountTypeCreditCard": "Credit Card",
+  "@accountTypeCreditCard": {
+    "description": "Account type label for credit card"
   },
   "accountTypeBankAccount": "Bank Account",
   "@accountTypeBankAccount": {
     "description": "Account type label for bank account"
   },
-  "accountTypeEnvelope": "Envelope",
-  "@accountTypeEnvelope": {
-    "description": "Account type label for savings envelope"
+  "accountTypeOther": "Other",
+  "@accountTypeOther": {
+    "description": "Account type label for other savings account"
   },
-  "includeInNetWorthBadge": "Include in Net Worth",
+  "accountNameSuggestionsCash": "Wallet,Cash,Stash,Safe",
+  "@accountNameSuggestionsCash": {
+    "description": "Comma-separated suggested names for cash accounts"
+  },
+  "accountNameSuggestionsDebitCard": "Salary,Main,Spending,Currency,Black,White",
+  "@accountNameSuggestionsDebitCard": {
+    "description": "Comma-separated suggested names for debit card accounts"
+  },
+  "accountNameSuggestionsCreditCard": "Credit Card,Backup,Shopping,Installment",
+  "@accountNameSuggestionsCreditCard": {
+    "description": "Comma-separated suggested names for credit card accounts"
+  },
+  "accountNameSuggestionsBankAccount": "Checking,Sole Proprietor,Currency,Savings,Deposit",
+  "@accountNameSuggestionsBankAccount": {
+    "description": "Comma-separated suggested names for bank accounts"
+  },
+  "accountNameSuggestionsOther": "Travel Envelope,Drone Jar,Gift,Emergency Fund,Car",
+  "@accountNameSuggestionsOther": {
+    "description": "Comma-separated suggested names for other accounts"
+  },
+  "bankServiceLabel": "Bank / Service",
+  "@bankServiceLabel": {
+    "description": "Form field label for optional bank or financial service name"
+  },
+  "cardNumberLabel": "Card number",
+  "@cardNumberLabel": {
+    "description": "Form field label for optional card number input"
+  },
+  "cardNumberHint": "Last 4 digits",
+  "@cardNumberHint": {
+    "description": "Placeholder hint for card number input"
+  },
+  "creditLimitLabel": "Credit limit",
+  "@creditLimitLabel": {
+    "description": "Form field label for optional credit card limit"
+  },
+  "gracePeriodDaysLabel": "Grace period (days)",
+  "@gracePeriodDaysLabel": {
+    "description": "Form field label for credit card grace period in days"
+  },
+  "reminderDaysBeforePrefix": "Remind",
+  "@reminderDaysBeforePrefix": {
+    "description": "Text before the days input for credit card grace period reminder"
+  },
+  "reminderDaysBeforeSuffix": "days before grace period ends",
+  "@reminderDaysBeforeSuffix": {
+    "description": "Text after the days input for credit card grace period reminder"
+  },
+  "targetAmountLabel": "Target amount",
+  "@targetAmountLabel": {
+    "description": "Form field label for optional savings target amount"
+  },
+  "creditCardInfoPositive": "Credit limit {limit} {currency} · Grace period {days} d.",
+  "@creditCardInfoPositive": {
+    "description": "Credit card info line when balance is non-negative",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "creditCardInfoLimitOnly": "Credit limit {limit} {currency}",
+  "@creditCardInfoLimitOnly": {
+    "description": "Credit card info line when no grace period days are configured",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "creditCardInfoGraceUntil": "Credit limit {limit} {currency} · Grace period until {date}",
+  "@creditCardInfoGraceUntil": {
+    "description": "Credit card info line when balance is negative showing grace period end date",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "creditCardGraceUntilOnly": "Grace period until {date}",
+  "@creditCardGraceUntilOnly": {
+    "description": "Compact grace period end date line shown below the credit utilization progress bar",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "creditLimitProgressLabel": "Credit limit {used} / {limit} · {pct}%",
+  "@creditLimitProgressLabel": {
+    "description": "Inline label inside credit card limit utilization progress bar",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "targetAmountProgressLabel": "Target amount {balance} / {target} · {pct}%",
+  "@targetAmountProgressLabel": {
+    "description": "Inline label inside savings goal progress bar for Other accounts",
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCardTooltip": "Click to open",
+  "@accountCardTooltip": {
+    "description": "Tooltip displayed on account list cards outside badge, bell, and drag handle"
+  },
+  "accountDragHandleTooltip": "Drag to reorder",
+  "@accountDragHandleTooltip": {
+    "description": "Tooltip displayed on the account card drag handle icon"
+  },
+  "accountsGroupCash": "Cash",
+  "@accountsGroupCash": {
+    "description": "Section header for cash accounts group"
+  },
+  "accountsGroupDebitCards": "Debit Cards",
+  "@accountsGroupDebitCards": {
+    "description": "Section header for debit card accounts group"
+  },
+  "accountsGroupCreditCards": "Credit Cards",
+  "@accountsGroupCreditCards": {
+    "description": "Section header for credit card accounts group"
+  },
+  "accountsGroupBankAccounts": "Bank Accounts",
+  "@accountsGroupBankAccounts": {
+    "description": "Section header for bank accounts group"
+  },
+  "accountsGroupOther": "Other",
+  "@accountsGroupOther": {
+    "description": "Section header for other savings accounts group"
+  },
+  "creditCardReminderTooltip": "Remind {days} days before grace period ends",
+  "@creditCardReminderTooltip": {
+    "description": "Tooltip for credit card reminder bell icon",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "includeInNetWorthBadge": "In Net Worth",
   "@includeInNetWorthBadge": {
-    "description": "Badge indicating an account is included in Net Worth"
+    "description": "Badge indicating an account Net Worth inclusion status"
+  },
+  "includeInNetWorthTooltip": "Included in Net Worth",
+  "@includeInNetWorthTooltip": {
+    "description": "Tooltip shown when an account is included in Net Worth"
+  },
+  "excludedFromNetWorthTooltip": "Excluded from Net Worth",
+  "@excludedFromNetWorthTooltip": {
+    "description": "Tooltip shown when an account is excluded from Net Worth"
   },
   "excludedFromNetWorthBadge": "Excluded",
   "@excludedFromNetWorthBadge": {
@@ -490,6 +684,34 @@
   "validationSameAdjustment": "New balance matches current balance",
   "@validationSameAdjustment": {
     "description": "Validation message when adjusted balance equals current balance"
+  },
+  "validationBalanceNonNegative": "Balance for this account cannot be negative",
+  "@validationBalanceNonNegative": {
+    "description": "Validation message when a non-credit account balance would go below zero"
+  },
+  "validationCreditLimitExceeded": "Credit limit exceeded ({limit} {currency})",
+  "@validationCreditLimitExceeded": {
+    "description": "Validation message when a credit card balance would drop below negative credit limit",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "validationCardNumberMinDigits": "Enter at least 4 digits",
+  "@validationCardNumberMinDigits": {
+    "description": "Validation message when card number input has fewer than 4 digits"
+  },
+  "validationNonNegativeNumber": "Value cannot be negative",
+  "@validationNonNegativeNumber": {
+    "description": "Validation message when an optional monetary limit/target is negative"
+  },
+  "validationPositiveInteger": "Enter a whole number greater than zero",
+  "@validationPositiveInteger": {
+    "description": "Validation message when an integer field must be positive"
   },
   "driveDebugTitle": "Google Drive Sync Test (03_01)",
   "@driveDebugTitle": {

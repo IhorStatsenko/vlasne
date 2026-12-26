@@ -40,7 +40,7 @@ void main() {
       );
       final first = await accountsRepo.createAccount(
         name: 'Monobank Black',
-        accountType: AccountType.card,
+        accountType: AccountType.debitCard,
         currencyCode: 'UAH',
         balance: DecimalUtils.parse('50000.00'),
         sortOrder: 0,
@@ -72,7 +72,7 @@ void main() {
     test('updates metadata without modifying current balance', () async {
       final created = await accountsRepo.createAccount(
         name: 'Old Name',
-        accountType: AccountType.card,
+        accountType: AccountType.debitCard,
         currencyCode: 'UAH',
         balance: DecimalUtils.parse('1500.25'),
         includeInNetWorth: true,
@@ -100,7 +100,7 @@ void main() {
     test('toggles includeInNetWorth and archives/unarchives account', () async {
       final created = await accountsRepo.createAccount(
         name: 'Tax Envelope',
-        accountType: AccountType.envelope,
+        accountType: AccountType.other,
         currencyCode: 'UAH',
         balance: DecimalUtils.parse('10000.00'),
         includeInNetWorth: true,

@@ -69,6 +69,14 @@
   * Capital Structure: replaced progress bars with a `Decimal`-based **Donut Chart** showing positive asset categories in Okabe–Ito colorblind-safe palette (matching `8px` dots, no bars) and separated `Кредити` liability below a divider.
   * Currency Rates (`CurrencyRatesCard`): replaced 3 bank filter chips with a single compact interactive dropdown pill (`PopupMenuButton<FxRateSource>`) and aligned rate numbers flush-right with `FittedBox` / `tabularFigures` (zero overflow at `768px`/`1024px`).
   * Verified: `flutter gen-l10n`, `flutter analyze` (No issues found), `flutter test` (122/122 passed), manual QA on Web and Android passed.
+* [x] **Модуль 04_02_fix03: Accounts Tab UX/UI, Credit/Target Rules, Bank/Service & Sticky Headers**
+  * Clean `AccountType` enum rename: `cash`, `debit_card`, `credit_card`, `bank_account`, `other` (removed old `card` / `envelope`).
+  * Drift `schemaVersion = 4` (`accounts` optional columns: `cardLast4`, `creditLimit`, `gracePeriodDays`, `reminderDaysBefore`, `targetAmount`, `bankName`) + JSON backup export/import support.
+  * Exact `Decimal` balance rules (`AccountRules`): `balance >= 0` for non-credit accounts; `credit_card` supports negative debt (`>= -creditLimit`) mapped to Liabilities (`Кредити`) on `DashboardScreen`.
+  * `AccountFormModal`: dynamic `_AccountNameAutocompleteField` (`OverlayPortal`, presets + saved custom names per type, scrollable `> 5`), combined `Bank / Service` autocomplete (`Icons.keyboard_arrow_down`, Ukrainian banks + Revolut/Wise/Payoneer + saved custom), `cardNumber` masked to last 4 digits, `credit_card` field order (`Номер картки` -> `Баланс` -> `Кредитний ліміт`), select-all on focus for Balance and Reminder days, `320px`-safe modal padding/buttons.
+  * `AccountsScreen`: grouped by `AccountType` with `ReorderableListView.builder` (`sortOrder` persisted in Drift via `onReorderItem`), 5-row mobile layout (`< 768px`, tested at `320px`), two-layer inline progress bar with adaptive dark-mode contrast (`computeLuminance() > 0.20`) and 3 credit utilization thresholds (`<= 75%`, `> 75%`, `> 90%`), split `VlasneTooltip` (`1s` independent per-widget timer, no instant-show warmup).
+  * Shared `VlasneStickyHeaderDelegate` + compact `36px` header buttons applied to both **«Огляд»** (`DashboardScreen`) and **«Рахунки»** (`AccountsScreen`).
+  * Verified: `flutter gen-l10n`, `build_runner`, `flutter analyze` (No issues found), `flutter test` (`140/140 passed`), manual QA on Web and Android passed.
 
 ---
 

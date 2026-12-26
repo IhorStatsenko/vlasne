@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +30,14 @@ void main() {
 
       expect(lightTheme.useMaterial3, isTrue);
       expect(darkTheme.useMaterial3, isTrue);
+      expect(
+        lightTheme.tooltipTheme.waitDuration,
+        equals(const Duration(seconds: 1)),
+      );
+      expect(
+        darkTheme.tooltipTheme.waitDuration,
+        equals(const Duration(seconds: 1)),
+      );
 
       final lightColors = lightTheme.extension<VlasneColors>();
       final darkColors = darkTheme.extension<VlasneColors>();
@@ -462,5 +471,78 @@ void main() {
       // Save button bottom must sit above the 48dp system navigation bar.
       expect(saveRect.bottom, lessThanOrEqualTo(844 - 48));
     });
+  });
+
+  group('VlasneTooltip', () {
+    testWidgets(
+      'waits a fresh 1s on hover when moving from one tooltip to another and cancels on pointer down',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          _wrapWithApp(
+            child: const Scaffold(
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  VlasneTooltip(
+                    message: 'First tip',
+                    child: SizedBox(
+                      key: Key('tip_first'),
+                      width: 120,
+                      height: 40,
+                      child: Text('First'),
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  VlasneTooltip(
+                    message: 'Second tip',
+                    child: SizedBox(
+                      key: Key('tip_second'),
+                      width: 120,
+                      height: 40,
+                      child: Text('Second'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        final gesture = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+        await gesture.addPointer(location: const Offset(500, 500));
+        addTearDown(gesture.removePointer);
+
+        // Enter first tooltip: hidden before 1s, visible after 1s.
+        await gesture.moveTo(tester.getCenter(find.byKey(const Key('tip_first'))));
+        await tester.pump(const Duration(milliseconds: 900));
+        expect(find.text('First tip'), findsNothing);
+
+        await tester.pump(const Duration(milliseconds: 150));
+        expect(find.text('First tip'), findsOneWidget);
+
+        // Move straight to second tooltip: first hides immediately and second
+        // must wait a FULL fresh 1 second (no instant warmup show).
+        await gesture.moveTo(
+          tester.getCenter(find.byKey(const Key('tip_second'))),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('First tip'), findsNothing);
+        expect(find.text('Second tip'), findsNothing);
+
+        await tester.pump(const Duration(milliseconds: 800));
+        expect(find.text('Second tip'), findsNothing);
+
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Second tip'), findsOneWidget);
+
+        // Pointer down dismisses immediately.
+        await gesture.down(tester.getCenter(find.byKey(const Key('tip_second'))));
+        await tester.pump();
+        expect(find.text('Second tip'), findsNothing);
+        await gesture.up();
+      },
+    );
   });
 }

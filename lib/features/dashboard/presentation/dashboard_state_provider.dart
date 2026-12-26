@@ -287,22 +287,29 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((Ref ref) {
       .where((a) => !a.isArchived)
       .toList(growable: false);
 
-  var liquidUah = Decimal.zero;
+  var liquidAssetsUah = Decimal.zero;
+  var creditCardLiabilitiesUah = Decimal.zero;
   var includedAccountsCount = 0;
   for (final account in activeAccounts) {
     if (account.includeInNetWorth) {
       includedAccountsCount++;
       if (dashboard.includeLiquidAccounts) {
-        liquidUah = DecimalUtils.add(
-          liquidUah,
-          FxConversionUtils.convert(
-            amount: account.balance,
-            fromCurrency: account.currencyCode,
-            toCurrency: 'UAH',
-            usdToUah: usdToUah,
-            eurToUah: eurToUah,
-          ),
+        final convertedUah = FxConversionUtils.convert(
+          amount: account.balance,
+          fromCurrency: account.currencyCode,
+          toCurrency: 'UAH',
+          usdToUah: usdToUah,
+          eurToUah: eurToUah,
         );
+        if (account.accountType == AccountType.creditCard &&
+            account.balance < Decimal.zero) {
+          creditCardLiabilitiesUah = DecimalUtils.add(
+            creditCardLiabilitiesUah,
+            convertedUah,
+          );
+        } else {
+          liquidAssetsUah = DecimalUtils.add(liquidAssetsUah, convertedUah);
+        }
       }
     }
   }
@@ -310,10 +317,22 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((Ref ref) {
   final rawEntries = <CapitalCategoryEntry>[
     CapitalCategoryEntry(
       key: CapitalCategoryKey.liquidAccounts,
-      amountInUah: liquidUah,
+      amountInUah: liquidAssetsUah,
       included: dashboard.includeLiquidAccounts,
     ),
-    ...dashboard.categories,
+    ...dashboard.categories.map((entry) {
+      if (entry.key == CapitalCategoryKey.loans) {
+        return CapitalCategoryEntry(
+          key: entry.key,
+          amountInUah: DecimalUtils.add(
+            entry.amountInUah,
+            creditCardLiabilitiesUah,
+          ),
+          included: entry.included,
+        );
+      }
+      return entry;
+    }),
   ];
 
   var includedNonLiquidCount = 0;

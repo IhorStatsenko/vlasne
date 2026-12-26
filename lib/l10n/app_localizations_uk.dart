@@ -72,6 +72,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get addAccountAction => 'Додати рахунок';
 
   @override
+  String get addShortAction => 'Додати';
+
+  @override
   String get viewAllAction => 'Усі';
 
   @override
@@ -200,8 +203,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get accountsTitle => 'Рахунки';
 
   @override
-  String get accountsSubtitle =>
-      'Ліквідні залишки на картках, рахунках, у готівці та конвертах.';
+  String accountsSubtitle(String amount, String currency) {
+    return 'Ліквідні залишки: готівка, картки, рахунки та інші заощадження. Разом у капіталі: $amount $currency';
+  }
 
   @override
   String get totalIncludedLabel => 'Разом у капіталі';
@@ -210,16 +214,125 @@ class AppLocalizationsUk extends AppLocalizations {
   String get accountTypeCash => 'Готівка';
 
   @override
-  String get accountTypeCard => 'Картка';
+  String get accountTypeDebitCard => 'Дебетова картка';
+
+  @override
+  String get accountTypeCreditCard => 'Кредитна картка';
 
   @override
   String get accountTypeBankAccount => 'Банківський рахунок';
 
   @override
-  String get accountTypeEnvelope => 'Конверт';
+  String get accountTypeOther => 'Інше';
+
+  @override
+  String get accountNameSuggestionsCash => 'Гаманець,Готівка,Заначка,Сейф';
+
+  @override
+  String get accountNameSuggestionsDebitCard =>
+      'Зарплатна,Основна,Для витрат,Валютна,Чорна,Біла';
+
+  @override
+  String get accountNameSuggestionsCreditCard =>
+      'Кредитка,Резервна,Для покупок,Розстрочка';
+
+  @override
+  String get accountNameSuggestionsBankAccount =>
+      'Поточний,ФОП,Валютний,Ощадний,Накопичувальний';
+
+  @override
+  String get accountNameSuggestionsOther =>
+      'Конверт на подорож,Банка на дрони,Подарунок,Подушка безпеки,Авто';
+
+  @override
+  String get bankServiceLabel => 'Банк / Сервіс';
+
+  @override
+  String get cardNumberLabel => 'Номер картки';
+
+  @override
+  String get cardNumberHint => 'Останні 4 цифри';
+
+  @override
+  String get creditLimitLabel => 'Кредитний ліміт';
+
+  @override
+  String get gracePeriodDaysLabel => 'Пільговий період (днів)';
+
+  @override
+  String get reminderDaysBeforePrefix => 'Нагадати за';
+
+  @override
+  String get reminderDaysBeforeSuffix => 'дн. до кінця пільгового';
+
+  @override
+  String get targetAmountLabel => 'Цільова сума';
+
+  @override
+  String creditCardInfoPositive(String limit, String currency, int days) {
+    return 'Кредитний ліміт $limit $currency · Пільговий період $days дн.';
+  }
+
+  @override
+  String creditCardInfoLimitOnly(String limit, String currency) {
+    return 'Кредитний ліміт $limit $currency';
+  }
+
+  @override
+  String creditCardInfoGraceUntil(String limit, String currency, String date) {
+    return 'Кредитний ліміт $limit $currency · Пільговий період до $date';
+  }
+
+  @override
+  String creditCardGraceUntilOnly(String date) {
+    return 'Пільговий період до $date';
+  }
+
+  @override
+  String creditLimitProgressLabel(String used, String limit, String pct) {
+    return 'Кредитний ліміт $used / $limit · $pct%';
+  }
+
+  @override
+  String targetAmountProgressLabel(String balance, String target, String pct) {
+    return 'Цільова сума $balance / $target · $pct%';
+  }
+
+  @override
+  String get accountCardTooltip => 'Натисніть, щоб відкрити';
+
+  @override
+  String get accountDragHandleTooltip => 'Перетягніть, щоб змінити порядок';
+
+  @override
+  String get accountsGroupCash => 'Готівка';
+
+  @override
+  String get accountsGroupDebitCards => 'Дебетові картки';
+
+  @override
+  String get accountsGroupCreditCards => 'Кредитні картки';
+
+  @override
+  String get accountsGroupBankAccounts => 'Банківські рахунки';
+
+  @override
+  String get accountsGroupOther => 'Інше';
+
+  @override
+  String creditCardReminderTooltip(int days) {
+    return 'Нагадати за $days дн. до кінця пільгового';
+  }
 
   @override
   String get includeInNetWorthBadge => 'У капіталі';
+
+  @override
+  String get includeInNetWorthTooltip => 'Враховується у Власному капіталі';
+
+  @override
+  String get excludedFromNetWorthTooltip =>
+      'Не враховується у Власному капіталі';
 
   @override
   String get excludedFromNetWorthBadge => 'Виключено';
@@ -309,7 +422,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get initialBalanceLabel => 'Баланс';
 
   @override
-  String get includeInNetWorthToggle => 'Враховувати в Net Worth';
+  String get includeInNetWorthToggle => 'Враховувати у Власному капіталі';
 
   @override
   String get operationModeLabel => 'Тип операції';
@@ -372,6 +485,24 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get validationSameAdjustment => 'Новий баланс збігається з поточним';
+
+  @override
+  String get validationBalanceNonNegative =>
+      'Баланс цього рахунку не може бути від’ємним';
+
+  @override
+  String validationCreditLimitExceeded(String limit, String currency) {
+    return 'Перевищено кредитний ліміт ($limit $currency)';
+  }
+
+  @override
+  String get validationCardNumberMinDigits => 'Введіть щонайменше 4 цифри';
+
+  @override
+  String get validationNonNegativeNumber => 'Значення не може бути від’ємним';
+
+  @override
+  String get validationPositiveInteger => 'Введіть ціле число більше нуля';
 
   @override
   String get driveDebugTitle => 'Тест Google Drive Sync (03_01)';

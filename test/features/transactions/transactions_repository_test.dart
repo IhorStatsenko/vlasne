@@ -83,7 +83,7 @@ void main() {
     test('create/edit/delete income and expense update balances atomically', () async {
       final mono = await accountsRepo.createAccount(
         name: 'Monobank Black',
-        accountType: AccountType.card,
+        accountType: AccountType.debitCard,
         currencyCode: 'UAH',
         balance: DecimalUtils.parse('1000.00'),
       );
@@ -188,7 +188,7 @@ void main() {
       );
       final monoUah = await accountsRepo.createAccount(
         name: 'Monobank UAH',
-        accountType: AccountType.card,
+        accountType: AccountType.debitCard,
         currencyCode: 'UAH',
         balance: DecimalUtils.parse('5000.00'),
       );
@@ -279,13 +279,13 @@ void main() {
     test('deleteTransaction on one transfer leg removes both legs atomically', () async {
       final a = await accountsRepo.createAccount(
         name: 'A',
-        accountType: AccountType.card,
+        accountType: AccountType.debitCard,
         currencyCode: 'UAH',
         balance: DecimalUtils.parse('1000.00'),
       );
       final b = await accountsRepo.createAccount(
         name: 'B',
-        accountType: AccountType.card,
+        accountType: AccountType.debitCard,
         currencyCode: 'UAH',
         balance: DecimalUtils.parse('200.00'),
       );
@@ -319,7 +319,7 @@ void main() {
     test('filters transactions inclusively by UTC date period', () async {
       final account = await accountsRepo.createAccount(
         name: 'Main',
-        accountType: AccountType.card,
+        accountType: AccountType.debitCard,
         currencyCode: 'UAH',
         balance: Decimal.zero,
       );

@@ -151,7 +151,7 @@ Future<ProviderContainer> _createSeededContainer({
     await accountsRepo.createAccount(
       id: _monoId,
       name: 'Monobank Black',
-      accountType: AccountType.card,
+      accountType: AccountType.debitCard,
       currencyCode: 'UAH',
       balance: DecimalUtils.parse('142500.00'),
       includeInNetWorth: true,
@@ -255,6 +255,12 @@ void main() {
         expect(
           find.text('Consolidated capital and cash flow'),
           findsOneWidget,
+        );
+        final dashboardHeaderFinder = find.byType(SliverPersistentHeader);
+        expect(dashboardHeaderFinder, findsOneWidget);
+        expect(
+          tester.widget<SliverPersistentHeader>(dashboardHeaderFinder).pinned,
+          isTrue,
         );
 
         // Unified card header typography on desktop (>= 768px): 18px Red Hat Text w600.

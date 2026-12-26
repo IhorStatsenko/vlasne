@@ -98,6 +98,67 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _cardLast4Meta = const VerificationMeta(
+    'cardLast4',
+  );
+  @override
+  late final GeneratedColumn<String> cardLast4 = GeneratedColumn<String>(
+    'card_last4',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> creditLimit =
+      GeneratedColumn<String>(
+        'credit_limit',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($AccountsTable.$convertercreditLimit);
+  static const VerificationMeta _gracePeriodDaysMeta = const VerificationMeta(
+    'gracePeriodDays',
+  );
+  @override
+  late final GeneratedColumn<int> gracePeriodDays = GeneratedColumn<int>(
+    'grace_period_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderDaysBeforeMeta =
+      const VerificationMeta('reminderDaysBefore');
+  @override
+  late final GeneratedColumn<int> reminderDaysBefore = GeneratedColumn<int>(
+    'reminder_days_before',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> targetAmount =
+      GeneratedColumn<String>(
+        'target_amount',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($AccountsTable.$convertertargetAmount);
+  static const VerificationMeta _bankNameMeta = const VerificationMeta(
+    'bankName',
+  );
+  @override
+  late final GeneratedColumn<String> bankName = GeneratedColumn<String>(
+    'bank_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> createdAt =
       GeneratedColumn<String>(
@@ -126,6 +187,12 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     includeInNetWorth,
     isArchived,
     sortOrder,
+    cardLast4,
+    creditLimit,
+    gracePeriodDays,
+    reminderDaysBefore,
+    targetAmount,
+    bankName,
     createdAt,
     updatedAt,
   ];
@@ -186,6 +253,36 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('card_last4')) {
+      context.handle(
+        _cardLast4Meta,
+        cardLast4.isAcceptableOrUnknown(data['card_last4']!, _cardLast4Meta),
+      );
+    }
+    if (data.containsKey('grace_period_days')) {
+      context.handle(
+        _gracePeriodDaysMeta,
+        gracePeriodDays.isAcceptableOrUnknown(
+          data['grace_period_days']!,
+          _gracePeriodDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_days_before')) {
+      context.handle(
+        _reminderDaysBeforeMeta,
+        reminderDaysBefore.isAcceptableOrUnknown(
+          data['reminder_days_before']!,
+          _reminderDaysBeforeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bank_name')) {
+      context.handle(
+        _bankNameMeta,
+        bankName.isAcceptableOrUnknown(data['bank_name']!, _bankNameMeta),
+      );
+    }
     return context;
   }
 
@@ -231,6 +328,34 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      cardLast4: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_last4'],
+      ),
+      creditLimit: $AccountsTable.$convertercreditLimit.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}credit_limit'],
+        ),
+      ),
+      gracePeriodDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}grace_period_days'],
+      ),
+      reminderDaysBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_days_before'],
+      ),
+      targetAmount: $AccountsTable.$convertertargetAmount.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}target_amount'],
+        ),
+      ),
+      bankName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_name'],
+      ),
       createdAt: $AccountsTable.$convertercreatedAt.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -255,6 +380,10 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
       const AccountTypeConverter();
   static TypeConverter<Decimal, String> $converterbalance =
       const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $convertercreditLimit =
+      const NullableDecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $convertertargetAmount =
+      const NullableDecimalTextConverter();
   static TypeConverter<DateTime, String> $convertercreatedAt =
       const UtcDateTimeTextConverter();
   static TypeConverter<DateTime, String> $converterupdatedAt =
@@ -270,6 +399,24 @@ class Account extends DataClass implements Insertable<Account> {
   final bool includeInNetWorth;
   final bool isArchived;
   final int sortOrder;
+
+  /// Optional last 4 digits of a card number (for debit/credit cards).
+  final String? cardLast4;
+
+  /// Optional credit limit stored as exact decimal text (for credit cards).
+  final Decimal? creditLimit;
+
+  /// Optional grace period length in days (for credit cards).
+  final int? gracePeriodDays;
+
+  /// Optional days before grace period ends to remind the user (`null` = off).
+  final int? reminderDaysBefore;
+
+  /// Optional savings goal target amount as exact decimal text (for `other`).
+  final Decimal? targetAmount;
+
+  /// Optional bank or financial service name (for cards and bank accounts).
+  final String? bankName;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Account({
@@ -281,6 +428,12 @@ class Account extends DataClass implements Insertable<Account> {
     required this.includeInNetWorth,
     required this.isArchived,
     required this.sortOrder,
+    this.cardLast4,
+    this.creditLimit,
+    this.gracePeriodDays,
+    this.reminderDaysBefore,
+    this.targetAmount,
+    this.bankName,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -303,6 +456,28 @@ class Account extends DataClass implements Insertable<Account> {
     map['include_in_net_worth'] = Variable<bool>(includeInNetWorth);
     map['is_archived'] = Variable<bool>(isArchived);
     map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || cardLast4 != null) {
+      map['card_last4'] = Variable<String>(cardLast4);
+    }
+    if (!nullToAbsent || creditLimit != null) {
+      map['credit_limit'] = Variable<String>(
+        $AccountsTable.$convertercreditLimit.toSql(creditLimit),
+      );
+    }
+    if (!nullToAbsent || gracePeriodDays != null) {
+      map['grace_period_days'] = Variable<int>(gracePeriodDays);
+    }
+    if (!nullToAbsent || reminderDaysBefore != null) {
+      map['reminder_days_before'] = Variable<int>(reminderDaysBefore);
+    }
+    if (!nullToAbsent || targetAmount != null) {
+      map['target_amount'] = Variable<String>(
+        $AccountsTable.$convertertargetAmount.toSql(targetAmount),
+      );
+    }
+    if (!nullToAbsent || bankName != null) {
+      map['bank_name'] = Variable<String>(bankName);
+    }
     {
       map['created_at'] = Variable<String>(
         $AccountsTable.$convertercreatedAt.toSql(createdAt),
@@ -326,6 +501,24 @@ class Account extends DataClass implements Insertable<Account> {
       includeInNetWorth: Value(includeInNetWorth),
       isArchived: Value(isArchived),
       sortOrder: Value(sortOrder),
+      cardLast4: cardLast4 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardLast4),
+      creditLimit: creditLimit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creditLimit),
+      gracePeriodDays: gracePeriodDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gracePeriodDays),
+      reminderDaysBefore: reminderDaysBefore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderDaysBefore),
+      targetAmount: targetAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetAmount),
+      bankName: bankName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankName),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -345,6 +538,12 @@ class Account extends DataClass implements Insertable<Account> {
       includeInNetWorth: serializer.fromJson<bool>(json['includeInNetWorth']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      cardLast4: serializer.fromJson<String?>(json['cardLast4']),
+      creditLimit: serializer.fromJson<Decimal?>(json['creditLimit']),
+      gracePeriodDays: serializer.fromJson<int?>(json['gracePeriodDays']),
+      reminderDaysBefore: serializer.fromJson<int?>(json['reminderDaysBefore']),
+      targetAmount: serializer.fromJson<Decimal?>(json['targetAmount']),
+      bankName: serializer.fromJson<String?>(json['bankName']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -361,6 +560,12 @@ class Account extends DataClass implements Insertable<Account> {
       'includeInNetWorth': serializer.toJson<bool>(includeInNetWorth),
       'isArchived': serializer.toJson<bool>(isArchived),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'cardLast4': serializer.toJson<String?>(cardLast4),
+      'creditLimit': serializer.toJson<Decimal?>(creditLimit),
+      'gracePeriodDays': serializer.toJson<int?>(gracePeriodDays),
+      'reminderDaysBefore': serializer.toJson<int?>(reminderDaysBefore),
+      'targetAmount': serializer.toJson<Decimal?>(targetAmount),
+      'bankName': serializer.toJson<String?>(bankName),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -375,6 +580,12 @@ class Account extends DataClass implements Insertable<Account> {
     bool? includeInNetWorth,
     bool? isArchived,
     int? sortOrder,
+    Value<String?> cardLast4 = const Value.absent(),
+    Value<Decimal?> creditLimit = const Value.absent(),
+    Value<int?> gracePeriodDays = const Value.absent(),
+    Value<int?> reminderDaysBefore = const Value.absent(),
+    Value<Decimal?> targetAmount = const Value.absent(),
+    Value<String?> bankName = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Account(
@@ -386,6 +597,16 @@ class Account extends DataClass implements Insertable<Account> {
     includeInNetWorth: includeInNetWorth ?? this.includeInNetWorth,
     isArchived: isArchived ?? this.isArchived,
     sortOrder: sortOrder ?? this.sortOrder,
+    cardLast4: cardLast4.present ? cardLast4.value : this.cardLast4,
+    creditLimit: creditLimit.present ? creditLimit.value : this.creditLimit,
+    gracePeriodDays: gracePeriodDays.present
+        ? gracePeriodDays.value
+        : this.gracePeriodDays,
+    reminderDaysBefore: reminderDaysBefore.present
+        ? reminderDaysBefore.value
+        : this.reminderDaysBefore,
+    targetAmount: targetAmount.present ? targetAmount.value : this.targetAmount,
+    bankName: bankName.present ? bankName.value : this.bankName,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -407,6 +628,20 @@ class Account extends DataClass implements Insertable<Account> {
           ? data.isArchived.value
           : this.isArchived,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      cardLast4: data.cardLast4.present ? data.cardLast4.value : this.cardLast4,
+      creditLimit: data.creditLimit.present
+          ? data.creditLimit.value
+          : this.creditLimit,
+      gracePeriodDays: data.gracePeriodDays.present
+          ? data.gracePeriodDays.value
+          : this.gracePeriodDays,
+      reminderDaysBefore: data.reminderDaysBefore.present
+          ? data.reminderDaysBefore.value
+          : this.reminderDaysBefore,
+      targetAmount: data.targetAmount.present
+          ? data.targetAmount.value
+          : this.targetAmount,
+      bankName: data.bankName.present ? data.bankName.value : this.bankName,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -423,6 +658,12 @@ class Account extends DataClass implements Insertable<Account> {
           ..write('includeInNetWorth: $includeInNetWorth, ')
           ..write('isArchived: $isArchived, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('cardLast4: $cardLast4, ')
+          ..write('creditLimit: $creditLimit, ')
+          ..write('gracePeriodDays: $gracePeriodDays, ')
+          ..write('reminderDaysBefore: $reminderDaysBefore, ')
+          ..write('targetAmount: $targetAmount, ')
+          ..write('bankName: $bankName, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -439,6 +680,12 @@ class Account extends DataClass implements Insertable<Account> {
     includeInNetWorth,
     isArchived,
     sortOrder,
+    cardLast4,
+    creditLimit,
+    gracePeriodDays,
+    reminderDaysBefore,
+    targetAmount,
+    bankName,
     createdAt,
     updatedAt,
   );
@@ -454,6 +701,12 @@ class Account extends DataClass implements Insertable<Account> {
           other.includeInNetWorth == this.includeInNetWorth &&
           other.isArchived == this.isArchived &&
           other.sortOrder == this.sortOrder &&
+          other.cardLast4 == this.cardLast4 &&
+          other.creditLimit == this.creditLimit &&
+          other.gracePeriodDays == this.gracePeriodDays &&
+          other.reminderDaysBefore == this.reminderDaysBefore &&
+          other.targetAmount == this.targetAmount &&
+          other.bankName == this.bankName &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -467,6 +720,12 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<bool> includeInNetWorth;
   final Value<bool> isArchived;
   final Value<int> sortOrder;
+  final Value<String?> cardLast4;
+  final Value<Decimal?> creditLimit;
+  final Value<int?> gracePeriodDays;
+  final Value<int?> reminderDaysBefore;
+  final Value<Decimal?> targetAmount;
+  final Value<String?> bankName;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -479,6 +738,12 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.includeInNetWorth = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.cardLast4 = const Value.absent(),
+    this.creditLimit = const Value.absent(),
+    this.gracePeriodDays = const Value.absent(),
+    this.reminderDaysBefore = const Value.absent(),
+    this.targetAmount = const Value.absent(),
+    this.bankName = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -492,6 +757,12 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.includeInNetWorth = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.cardLast4 = const Value.absent(),
+    this.creditLimit = const Value.absent(),
+    this.gracePeriodDays = const Value.absent(),
+    this.reminderDaysBefore = const Value.absent(),
+    this.targetAmount = const Value.absent(),
+    this.bankName = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -510,6 +781,12 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Expression<bool>? includeInNetWorth,
     Expression<bool>? isArchived,
     Expression<int>? sortOrder,
+    Expression<String>? cardLast4,
+    Expression<String>? creditLimit,
+    Expression<int>? gracePeriodDays,
+    Expression<int>? reminderDaysBefore,
+    Expression<String>? targetAmount,
+    Expression<String>? bankName,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
     Expression<int>? rowid,
@@ -523,6 +800,13 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       if (includeInNetWorth != null) 'include_in_net_worth': includeInNetWorth,
       if (isArchived != null) 'is_archived': isArchived,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (cardLast4 != null) 'card_last4': cardLast4,
+      if (creditLimit != null) 'credit_limit': creditLimit,
+      if (gracePeriodDays != null) 'grace_period_days': gracePeriodDays,
+      if (reminderDaysBefore != null)
+        'reminder_days_before': reminderDaysBefore,
+      if (targetAmount != null) 'target_amount': targetAmount,
+      if (bankName != null) 'bank_name': bankName,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -538,6 +822,12 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Value<bool>? includeInNetWorth,
     Value<bool>? isArchived,
     Value<int>? sortOrder,
+    Value<String?>? cardLast4,
+    Value<Decimal?>? creditLimit,
+    Value<int?>? gracePeriodDays,
+    Value<int?>? reminderDaysBefore,
+    Value<Decimal?>? targetAmount,
+    Value<String?>? bankName,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -551,6 +841,12 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       includeInNetWorth: includeInNetWorth ?? this.includeInNetWorth,
       isArchived: isArchived ?? this.isArchived,
       sortOrder: sortOrder ?? this.sortOrder,
+      cardLast4: cardLast4 ?? this.cardLast4,
+      creditLimit: creditLimit ?? this.creditLimit,
+      gracePeriodDays: gracePeriodDays ?? this.gracePeriodDays,
+      reminderDaysBefore: reminderDaysBefore ?? this.reminderDaysBefore,
+      targetAmount: targetAmount ?? this.targetAmount,
+      bankName: bankName ?? this.bankName,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -588,6 +884,28 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (cardLast4.present) {
+      map['card_last4'] = Variable<String>(cardLast4.value);
+    }
+    if (creditLimit.present) {
+      map['credit_limit'] = Variable<String>(
+        $AccountsTable.$convertercreditLimit.toSql(creditLimit.value),
+      );
+    }
+    if (gracePeriodDays.present) {
+      map['grace_period_days'] = Variable<int>(gracePeriodDays.value);
+    }
+    if (reminderDaysBefore.present) {
+      map['reminder_days_before'] = Variable<int>(reminderDaysBefore.value);
+    }
+    if (targetAmount.present) {
+      map['target_amount'] = Variable<String>(
+        $AccountsTable.$convertertargetAmount.toSql(targetAmount.value),
+      );
+    }
+    if (bankName.present) {
+      map['bank_name'] = Variable<String>(bankName.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(
         $AccountsTable.$convertercreatedAt.toSql(createdAt.value),
@@ -615,6 +933,12 @@ class AccountsCompanion extends UpdateCompanion<Account> {
           ..write('includeInNetWorth: $includeInNetWorth, ')
           ..write('isArchived: $isArchived, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('cardLast4: $cardLast4, ')
+          ..write('creditLimit: $creditLimit, ')
+          ..write('gracePeriodDays: $gracePeriodDays, ')
+          ..write('reminderDaysBefore: $reminderDaysBefore, ')
+          ..write('targetAmount: $targetAmount, ')
+          ..write('bankName: $bankName, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -8946,6 +9270,12 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<bool> includeInNetWorth,
   Value<bool> isArchived,
   Value<int> sortOrder,
+  Value<String?> cardLast4,
+  Value<Decimal?> creditLimit,
+  Value<int?> gracePeriodDays,
+  Value<int?> reminderDaysBefore,
+  Value<Decimal?> targetAmount,
+  Value<String?> bankName,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<int> rowid,
@@ -8959,6 +9289,12 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<bool> includeInNetWorth,
   Value<bool> isArchived,
   Value<int> sortOrder,
+  Value<String?> cardLast4,
+  Value<Decimal?> creditLimit,
+  Value<int?> gracePeriodDays,
+  Value<int?> reminderDaysBefore,
+  Value<Decimal?> targetAmount,
+  Value<String?> bankName,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -9115,6 +9451,38 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardLast4 => $composableBuilder(
+    column: $table.cardLast4,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String> get creditLimit =>
+      $composableBuilder(
+        column: $table.creditLimit,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get gracePeriodDays => $composableBuilder(
+    column: $table.gracePeriodDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderDaysBefore => $composableBuilder(
+    column: $table.reminderDaysBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String> get targetAmount =>
+      $composableBuilder(
+        column: $table.targetAmount,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get bankName => $composableBuilder(
+    column: $table.bankName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9305,6 +9673,36 @@ class $$AccountsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get cardLast4 => $composableBuilder(
+    column: $table.cardLast4,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get creditLimit => $composableBuilder(
+    column: $table.creditLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get gracePeriodDays => $composableBuilder(
+    column: $table.gracePeriodDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reminderDaysBefore => $composableBuilder(
+    column: $table.reminderDaysBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetAmount => $composableBuilder(
+    column: $table.targetAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankName => $composableBuilder(
+    column: $table.bankName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9357,6 +9755,34 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get cardLast4 =>
+      $composableBuilder(column: $table.cardLast4, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get creditLimit =>
+      $composableBuilder(
+        column: $table.creditLimit,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get gracePeriodDays => $composableBuilder(
+    column: $table.gracePeriodDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderDaysBefore => $composableBuilder(
+    column: $table.reminderDaysBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get targetAmount =>
+      $composableBuilder(
+        column: $table.targetAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get bankName =>
+      $composableBuilder(column: $table.bankName, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<DateTime, String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -9532,6 +9958,12 @@ class $$AccountsTableTableManager
                 Value<bool> includeInNetWorth = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String?> cardLast4 = const Value.absent(),
+                Value<Decimal?> creditLimit = const Value.absent(),
+                Value<int?> gracePeriodDays = const Value.absent(),
+                Value<int?> reminderDaysBefore = const Value.absent(),
+                Value<Decimal?> targetAmount = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -9544,6 +9976,12 @@ class $$AccountsTableTableManager
                 includeInNetWorth: includeInNetWorth,
                 isArchived: isArchived,
                 sortOrder: sortOrder,
+                cardLast4: cardLast4,
+                creditLimit: creditLimit,
+                gracePeriodDays: gracePeriodDays,
+                reminderDaysBefore: reminderDaysBefore,
+                targetAmount: targetAmount,
+                bankName: bankName,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -9558,6 +9996,12 @@ class $$AccountsTableTableManager
                 Value<bool> includeInNetWorth = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String?> cardLast4 = const Value.absent(),
+                Value<Decimal?> creditLimit = const Value.absent(),
+                Value<int?> gracePeriodDays = const Value.absent(),
+                Value<int?> reminderDaysBefore = const Value.absent(),
+                Value<Decimal?> targetAmount = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -9570,6 +10014,12 @@ class $$AccountsTableTableManager
                 includeInNetWorth: includeInNetWorth,
                 isArchived: isArchived,
                 sortOrder: sortOrder,
+                cardLast4: cardLast4,
+                creditLimit: creditLimit,
+                gracePeriodDays: gracePeriodDays,
+                reminderDaysBefore: reminderDaysBefore,
+                targetAmount: targetAmount,
+                bankName: bankName,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

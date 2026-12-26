@@ -215,6 +215,12 @@ abstract class AppLocalizations {
   /// **'Add Account'**
   String get addAccountAction;
 
+  /// Compact button label to add a new account on narrow screens
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addShortAction;
+
   /// Link label to view all items in a section
   ///
   /// In en, this message translates to:
@@ -437,11 +443,11 @@ abstract class AppLocalizations {
   /// **'Accounts'**
   String get accountsTitle;
 
-  /// Subtitle on the Accounts screen
+  /// Subtitle on the Accounts screen including total in Net Worth
   ///
   /// In en, this message translates to:
-  /// **'Liquid balances across cards, bank accounts, cash, and envelopes.'**
-  String get accountsSubtitle;
+  /// **'Liquid balances: cash, cards, accounts, and other savings. Total in Net Worth: {amount} {currency}'**
+  String accountsSubtitle(String amount, String currency);
 
   /// Label for total balance of accounts included in Net Worth
   ///
@@ -455,11 +461,17 @@ abstract class AppLocalizations {
   /// **'Cash'**
   String get accountTypeCash;
 
-  /// Account type label for payment card
+  /// Account type label for debit card
   ///
   /// In en, this message translates to:
-  /// **'Card'**
-  String get accountTypeCard;
+  /// **'Debit Card'**
+  String get accountTypeDebitCard;
+
+  /// Account type label for credit card
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Card'**
+  String get accountTypeCreditCard;
 
   /// Account type label for bank account
   ///
@@ -467,17 +479,191 @@ abstract class AppLocalizations {
   /// **'Bank Account'**
   String get accountTypeBankAccount;
 
-  /// Account type label for savings envelope
+  /// Account type label for other savings account
   ///
   /// In en, this message translates to:
-  /// **'Envelope'**
-  String get accountTypeEnvelope;
+  /// **'Other'**
+  String get accountTypeOther;
 
-  /// Badge indicating an account is included in Net Worth
+  /// Comma-separated suggested names for cash accounts
   ///
   /// In en, this message translates to:
-  /// **'Include in Net Worth'**
+  /// **'Wallet,Cash,Stash,Safe'**
+  String get accountNameSuggestionsCash;
+
+  /// Comma-separated suggested names for debit card accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Salary,Main,Spending,Currency,Black,White'**
+  String get accountNameSuggestionsDebitCard;
+
+  /// Comma-separated suggested names for credit card accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Card,Backup,Shopping,Installment'**
+  String get accountNameSuggestionsCreditCard;
+
+  /// Comma-separated suggested names for bank accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Checking,Sole Proprietor,Currency,Savings,Deposit'**
+  String get accountNameSuggestionsBankAccount;
+
+  /// Comma-separated suggested names for other accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Envelope,Drone Jar,Gift,Emergency Fund,Car'**
+  String get accountNameSuggestionsOther;
+
+  /// Form field label for optional bank or financial service name
+  ///
+  /// In en, this message translates to:
+  /// **'Bank / Service'**
+  String get bankServiceLabel;
+
+  /// Form field label for optional card number input
+  ///
+  /// In en, this message translates to:
+  /// **'Card number'**
+  String get cardNumberLabel;
+
+  /// Placeholder hint for card number input
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 digits'**
+  String get cardNumberHint;
+
+  /// Form field label for optional credit card limit
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get creditLimitLabel;
+
+  /// Form field label for credit card grace period in days
+  ///
+  /// In en, this message translates to:
+  /// **'Grace period (days)'**
+  String get gracePeriodDaysLabel;
+
+  /// Text before the days input for credit card grace period reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get reminderDaysBeforePrefix;
+
+  /// Text after the days input for credit card grace period reminder
+  ///
+  /// In en, this message translates to:
+  /// **'days before grace period ends'**
+  String get reminderDaysBeforeSuffix;
+
+  /// Form field label for optional savings target amount
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get targetAmountLabel;
+
+  /// Credit card info line when balance is non-negative
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit {limit} {currency} · Grace period {days} d.'**
+  String creditCardInfoPositive(String limit, String currency, int days);
+
+  /// Credit card info line when no grace period days are configured
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit {limit} {currency}'**
+  String creditCardInfoLimitOnly(String limit, String currency);
+
+  /// Credit card info line when balance is negative showing grace period end date
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit {limit} {currency} · Grace period until {date}'**
+  String creditCardInfoGraceUntil(String limit, String currency, String date);
+
+  /// Compact grace period end date line shown below the credit utilization progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'Grace period until {date}'**
+  String creditCardGraceUntilOnly(String date);
+
+  /// Inline label inside credit card limit utilization progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit {used} / {limit} · {pct}%'**
+  String creditLimitProgressLabel(String used, String limit, String pct);
+
+  /// Inline label inside savings goal progress bar for Other accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount {balance} / {target} · {pct}%'**
+  String targetAmountProgressLabel(String balance, String target, String pct);
+
+  /// Tooltip displayed on account list cards outside badge, bell, and drag handle
+  ///
+  /// In en, this message translates to:
+  /// **'Click to open'**
+  String get accountCardTooltip;
+
+  /// Tooltip displayed on the account card drag handle icon
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get accountDragHandleTooltip;
+
+  /// Section header for cash accounts group
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get accountsGroupCash;
+
+  /// Section header for debit card accounts group
+  ///
+  /// In en, this message translates to:
+  /// **'Debit Cards'**
+  String get accountsGroupDebitCards;
+
+  /// Section header for credit card accounts group
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Cards'**
+  String get accountsGroupCreditCards;
+
+  /// Section header for bank accounts group
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Accounts'**
+  String get accountsGroupBankAccounts;
+
+  /// Section header for other savings accounts group
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get accountsGroupOther;
+
+  /// Tooltip for credit card reminder bell icon
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {days} days before grace period ends'**
+  String creditCardReminderTooltip(int days);
+
+  /// Badge indicating an account Net Worth inclusion status
+  ///
+  /// In en, this message translates to:
+  /// **'In Net Worth'**
   String get includeInNetWorthBadge;
+
+  /// Tooltip shown when an account is included in Net Worth
+  ///
+  /// In en, this message translates to:
+  /// **'Included in Net Worth'**
+  String get includeInNetWorthTooltip;
+
+  /// Tooltip shown when an account is excluded from Net Worth
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded from Net Worth'**
+  String get excludedFromNetWorthTooltip;
 
   /// Badge indicating an account is excluded from Net Worth
   ///
@@ -754,6 +940,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New balance matches current balance'**
   String get validationSameAdjustment;
+
+  /// Validation message when a non-credit account balance would go below zero
+  ///
+  /// In en, this message translates to:
+  /// **'Balance for this account cannot be negative'**
+  String get validationBalanceNonNegative;
+
+  /// Validation message when a credit card balance would drop below negative credit limit
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit exceeded ({limit} {currency})'**
+  String validationCreditLimitExceeded(String limit, String currency);
+
+  /// Validation message when card number input has fewer than 4 digits
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 4 digits'**
+  String get validationCardNumberMinDigits;
+
+  /// Validation message when an optional monetary limit/target is negative
+  ///
+  /// In en, this message translates to:
+  /// **'Value cannot be negative'**
+  String get validationNonNegativeNumber;
+
+  /// Validation message when an integer field must be positive
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number greater than zero'**
+  String get validationPositiveInteger;
 
   /// Title of the temporary Google Drive debug card on DashboardScreen
   ///

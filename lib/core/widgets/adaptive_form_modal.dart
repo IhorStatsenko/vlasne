@@ -21,6 +21,7 @@ Future<T?> showAdaptiveFormModal<T>({
   Widget buildContent(BuildContext modalContext) {
     final l10n = AppLocalizations.of(modalContext);
     final textTheme = Theme.of(modalContext).textTheme;
+    const innerPadding = VlasneSpacing.lg;
 
     return FocusScope(
       autofocus: true,
@@ -30,8 +31,8 @@ Future<T?> showAdaptiveFormModal<T>({
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                VlasneSpacing.lg,
+              padding: EdgeInsets.fromLTRB(
+                innerPadding,
                 VlasneSpacing.md,
                 VlasneSpacing.sm,
                 VlasneSpacing.sm,
@@ -57,7 +58,7 @@ Future<T?> showAdaptiveFormModal<T>({
             const Divider(height: 1),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(VlasneSpacing.lg),
+                padding: EdgeInsets.all(innerPadding),
                 child: builder(modalContext),
               ),
             ),
@@ -71,8 +72,15 @@ Future<T?> showAdaptiveFormModal<T>({
     return showDialog<T>(
       context: context,
       builder: (BuildContext dialogContext) {
+        final isNarrow = MediaQuery.sizeOf(dialogContext).width < 480;
         return Dialog(
           clipBehavior: Clip.antiAlias,
+          insetPadding: isNarrow
+              ? const EdgeInsets.symmetric(
+                  horizontal: VlasneSpacing.md,
+                  vertical: VlasneSpacing.xl,
+                )
+              : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               maxWidth: VlasneBreakpoints.modalMaxWidth,

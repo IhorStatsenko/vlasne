@@ -39,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +49,16 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
         await m.addColumn(userSettings, userSettings.showWelcomeModal);
+      }
+      if (from < 3) {
+        await m.addColumn(accounts, accounts.cardLast4);
+        await m.addColumn(accounts, accounts.creditLimit);
+        await m.addColumn(accounts, accounts.gracePeriodDays);
+        await m.addColumn(accounts, accounts.reminderDaysBefore);
+        await m.addColumn(accounts, accounts.targetAmount);
+      }
+      if (from < 4) {
+        await m.addColumn(accounts, accounts.bankName);
       }
     },
     beforeOpen: (OpeningDetails details) async {

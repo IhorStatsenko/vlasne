@@ -4,24 +4,27 @@ import 'package:json_annotation/json_annotation.dart';
 @JsonEnum(fieldRename: FieldRename.snake)
 enum AccountType {
   cash,
-  card,
+  debitCard,
+  creditCard,
   bankAccount,
-  envelope;
+  other;
 
   /// Canonical wire/database string value.
   String get wireValue => switch (this) {
     AccountType.cash => 'cash',
-    AccountType.card => 'card',
+    AccountType.debitCard => 'debit_card',
+    AccountType.creditCard => 'credit_card',
     AccountType.bankAccount => 'bank_account',
-    AccountType.envelope => 'envelope',
+    AccountType.other => 'other',
   };
 
   /// Parses [value] from its canonical wire/database representation.
   static AccountType fromWireValue(String value) => switch (value) {
     'cash' => AccountType.cash,
-    'card' => AccountType.card,
+    'debit_card' => AccountType.debitCard,
+    'credit_card' => AccountType.creditCard,
     'bank_account' => AccountType.bankAccount,
-    'envelope' => AccountType.envelope,
+    'other' => AccountType.other,
     _ => throw ArgumentError.value(value, 'value', 'Unknown AccountType'),
   };
 }

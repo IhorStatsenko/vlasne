@@ -22,7 +22,7 @@ void main() {
         AccountModel(
           id: '11111111-1111-4111-8111-111111111111',
           name: 'Monobank Black',
-          accountType: AccountType.card,
+          accountType: AccountType.debitCard,
           currencyCode: 'UAH',
           balance: DecimalUtils.parse('12500.50'),
           createdAt: fixedTime,

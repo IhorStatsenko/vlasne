@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'converters.dart';
 
-/// User liquid accounts (cash, cards, bank accounts, envelopes).
+/// User liquid accounts (cash, debit/credit cards, bank accounts, other savings).
 @TableIndex(
   name: 'idx_accounts_active_sort',
   columns: {#isArchived, #sortOrder},
@@ -25,6 +25,26 @@ class Accounts extends Table {
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// Optional last 4 digits of a card number (for debit/credit cards).
+  TextColumn get cardLast4 => text().nullable()();
+
+  /// Optional credit limit stored as exact decimal text (for credit cards).
+  TextColumn get creditLimit =>
+      text().nullable().map(const NullableDecimalTextConverter())();
+
+  /// Optional grace period length in days (for credit cards).
+  IntColumn get gracePeriodDays => integer().nullable()();
+
+  /// Optional days before grace period ends to remind the user (`null` = off).
+  IntColumn get reminderDaysBefore => integer().nullable()();
+
+  /// Optional savings goal target amount as exact decimal text (for `other`).
+  TextColumn get targetAmount =>
+      text().nullable().map(const NullableDecimalTextConverter())();
+
+  /// Optional bank or financial service name (for cards and bank accounts).
+  TextColumn get bankName => text().nullable()();
 
   TextColumn get createdAt =>
       text().map(const UtcDateTimeTextConverter())();

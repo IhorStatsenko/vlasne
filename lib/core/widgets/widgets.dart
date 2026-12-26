@@ -5,3 +5,5 @@ export 'sync_status_banner.dart';
 export 'vlasne_logo.dart';
 export 'vlasne_scaffold.dart';
 export 'vlasne_section_card.dart';
+export 'vlasne_sticky_header.dart';
+export 'vlasne_tooltip.dart';

@@ -14,7 +14,9 @@ import '../../fx_rates/providers/fx_rates_providers.dart';
 import '../../sync/widgets/sync_error_formatter.dart';
 import '../../transactions/providers/transactions_providers.dart';
 import '../domain/account_models.dart';
+import '../domain/account_rules.dart';
 import 'account_form_modal.dart';
+import 'account_widgets.dart';
 import 'accounts_providers.dart';
 import 'transaction_form_modal.dart';
 import 'transfer_form_modal.dart';
@@ -73,9 +75,10 @@ class AccountDetailsScreen extends ConsumerWidget {
       eurToUah: eurToUah,
     );
 
-    final inclusionBadge = account.includeInNetWorth
-        ? l10n.includeInNetWorthBadge
-        : l10n.excludedFromNetWorthBadge;
+    final cardMaskPart = account.cardLast4 != null &&
+            account.cardLast4!.isNotEmpty
+        ? ' · ${AccountRules.formatMaskedCardNumber(account.cardLast4!)}'
+        : '';
 
     return Scaffold(
       body: SafeArea(
@@ -106,14 +109,25 @@ class AccountDetailsScreen extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(
-                                  account.name,
-                                  style: theme.textTheme.headlineSmall
-                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: VlasneSpacing.sm,
+                                  runSpacing: VlasneSpacing.xs,
+                                  children: <Widget>[
+                                    Text(
+                                      account.name,
+                                      style: theme.textTheme.headlineSmall
+                                          ?.copyWith(fontWeight: FontWeight.w700),
+                                    ),
+                                    NetWorthInclusionBadge(
+                                      included: account.includeInNetWorth,
+                                    ),
+                                  ],
                                 ),
                                 Text(
-                                  '${VlasneFormatters.accountTypeLabel(l10n, account.accountType)} · '
-                                  '${account.currencyCode} · $inclusionBadge',
+                                  '${VlasneFormatters.accountTypeLabel(l10n, account.accountType)}'
+                                  '$cardMaskPart · '
+                                  '${account.currencyCode}',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
@@ -407,62 +421,86 @@ class _AccountBalanceHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final hasCreditInfo = account.accountType == AccountType.creditCard &&
+        account.creditLimit != null &&
+        account.creditLimit! > Decimal.zero;
+    final hasProgress = (account.accountType == AccountType.other &&
+            account.targetAmount != null &&
+            account.targetAmount! > Decimal.zero) ||
+        (hasCreditInfo && account.balance < Decimal.zero);
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(VlasneSpacing.xl),
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: VlasneSpacing.xl,
-          runSpacing: VlasneSpacing.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.currentBalanceLabel,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: VlasneSpacing.xs),
-                MoneyAmountText(
-                  amount: account.balance,
-                  currencyCode: account.currencyCode,
-                  equivalentAmount: equivalentBalance,
-                  equivalentCurrency: equivalentCurrency,
-                  style: VlasneTypography.netWorthHero(context),
-                  equivalentStyle: VlasneTypography.amountMedium(context)
-                      .copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  textAlign: TextAlign.start,
-                ),
-              ],
-            ),
             Wrap(
-              spacing: VlasneSpacing.sm,
-              runSpacing: VlasneSpacing.sm,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: VlasneSpacing.xl,
+              runSpacing: VlasneSpacing.lg,
               children: <Widget>[
-                FilledButton.icon(
-                  key: const ValueKey<String>('details_add_operation_button'),
-                  onPressed: onAddOperation,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(l10n.addOperationAction),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.currentBalanceLabel,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: VlasneSpacing.xs),
+                    MoneyAmountText(
+                      amount: account.balance,
+                      currencyCode: account.currencyCode,
+                      equivalentAmount: equivalentBalance,
+                      equivalentCurrency: equivalentCurrency,
+                      style: VlasneTypography.netWorthHero(context),
+                      equivalentStyle: VlasneTypography.amountMedium(context)
+                          .copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      textAlign: TextAlign.start,
+                    ),
+                  ],
                 ),
-                OutlinedButton.icon(
-                  key: const ValueKey<String>('details_adjust_balance_button'),
-                  onPressed: onAdjustBalance,
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: Text(l10n.adjustBalanceAction),
-                ),
-                OutlinedButton.icon(
-                  key: const ValueKey<String>('details_transfer_button'),
-                  onPressed: onTransfer,
-                  icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                  label: Text(l10n.transferAction),
+                Wrap(
+                  spacing: VlasneSpacing.sm,
+                  runSpacing: VlasneSpacing.sm,
+                  children: <Widget>[
+                    FilledButton.icon(
+                      key: const ValueKey<String>(
+                        'details_add_operation_button',
+                      ),
+                      onPressed: onAddOperation,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l10n.addOperationAction),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey<String>(
+                        'details_adjust_balance_button',
+                      ),
+                      onPressed: onAdjustBalance,
+                      icon: const Icon(Icons.tune_rounded, size: 18),
+                      label: Text(l10n.adjustBalanceAction),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey<String>('details_transfer_button'),
+                      onPressed: onTransfer,
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      label: Text(l10n.transferAction),
+                    ),
+                  ],
                 ),
               ],
             ),
+            if (hasCreditInfo) ...<Widget>[
+              const SizedBox(height: VlasneSpacing.md),
+              AccountCreditInfoRow(account: account),
+            ],
+            if (hasProgress) ...<Widget>[
+              const SizedBox(height: VlasneSpacing.sm),
+              AccountProgressSection(account: account),
+            ],
           ],
         ),
       ),

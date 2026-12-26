@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/models/enums.dart';
 import '../../../core/providers/user_settings_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/vlasne_colors.dart';
@@ -15,6 +16,7 @@ import '../../sync/models/backup_envelope.dart';
 import '../../sync/widgets/sync_error_formatter.dart';
 import '../../transactions/providers/transactions_providers.dart';
 import '../domain/account_models.dart';
+import '../domain/account_rules.dart';
 import 'accounts_providers.dart';
 
 /// Opens an adaptive modal form for creating or editing a paired (same-currency
@@ -309,6 +311,33 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
                   if (parsed <= Decimal.zero) {
                     return l10n.validationPositiveAmount;
                   }
+                  if (!_isEditing) {
+                    final fee = _feeController.text.trim().isEmpty
+                        ? Decimal.zero
+                        : (DecimalUtils.tryParseUserInput(
+                                _feeController.text,
+                              ) ??
+                              Decimal.zero);
+                    final projected = DecimalUtils.subtract(
+                      source.balance,
+                      DecimalUtils.add(parsed, fee),
+                    );
+                    if (!AccountRules.isBalanceValid(
+                      accountType: source.accountType,
+                      balance: projected,
+                      creditLimit: source.creditLimit,
+                    )) {
+                      if (source.accountType == AccountType.creditCard &&
+                          source.creditLimit != null &&
+                          source.creditLimit! > Decimal.zero) {
+                        return l10n.validationCreditLimitExceeded(
+                          DecimalUtils.toFixedString(source.creditLimit!),
+                          source.currencyCode,
+                        );
+                      }
+                      return l10n.validationBalanceNonNegative;
+                    }
+                  }
                   return null;
                 },
               );
@@ -334,6 +363,33 @@ class _TransferFormBodyState extends ConsumerState<_TransferFormBody> {
                   if (parsed == null) return l10n.validationInvalidNumber;
                   if (parsed <= Decimal.zero) {
                     return l10n.validationPositiveAmount;
+                  }
+                  if (!_isEditing) {
+                    final fee = _feeController.text.trim().isEmpty
+                        ? Decimal.zero
+                        : (DecimalUtils.tryParseUserInput(
+                                _feeController.text,
+                              ) ??
+                              Decimal.zero);
+                    final projected = DecimalUtils.subtract(
+                      source.balance,
+                      DecimalUtils.add(parsed, fee),
+                    );
+                    if (!AccountRules.isBalanceValid(
+                      accountType: source.accountType,
+                      balance: projected,
+                      creditLimit: source.creditLimit,
+                    )) {
+                      if (source.accountType == AccountType.creditCard &&
+                          source.creditLimit != null &&
+                          source.creditLimit! > Decimal.zero) {
+                        return l10n.validationCreditLimitExceeded(
+                          DecimalUtils.toFixedString(source.creditLimit!),
+                          source.currencyCode,
+                        );
+                      }
+                      return l10n.validationBalanceNonNegative;
+                    }
                   }
                   return null;
                 },

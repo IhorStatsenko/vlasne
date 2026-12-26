@@ -59,6 +59,12 @@ class AccountsController extends Notifier<AsyncValue<void>> {
     required String currencyCode,
     required Decimal balance,
     required bool includeInNetWorth,
+    String? cardLast4,
+    Decimal? creditLimit,
+    int? gracePeriodDays,
+    int? reminderDaysBefore,
+    Decimal? targetAmount,
+    String? bankName,
   }) {
     return _guardAndPush(
       () => _repository.createAccount(
@@ -67,6 +73,12 @@ class AccountsController extends Notifier<AsyncValue<void>> {
         currencyCode: currencyCode,
         balance: balance,
         includeInNetWorth: includeInNetWorth,
+        cardLast4: cardLast4,
+        creditLimit: creditLimit,
+        gracePeriodDays: gracePeriodDays,
+        reminderDaysBefore: reminderDaysBefore,
+        targetAmount: targetAmount,
+        bankName: bankName,
       ),
     );
   }
@@ -78,6 +90,12 @@ class AccountsController extends Notifier<AsyncValue<void>> {
     required AccountType accountType,
     required String currencyCode,
     required bool includeInNetWorth,
+    String? cardLast4,
+    Decimal? creditLimit,
+    int? gracePeriodDays,
+    int? reminderDaysBefore,
+    Decimal? targetAmount,
+    String? bankName,
   }) {
     return _guardAndPush(
       () => _repository.updateAccount(
@@ -86,6 +104,12 @@ class AccountsController extends Notifier<AsyncValue<void>> {
         accountType: accountType,
         currencyCode: currencyCode,
         includeInNetWorth: includeInNetWorth,
+        cardLast4: cardLast4,
+        creditLimit: creditLimit,
+        gracePeriodDays: gracePeriodDays,
+        reminderDaysBefore: reminderDaysBefore,
+        targetAmount: targetAmount,
+        bankName: bankName,
       ),
     );
   }
@@ -105,6 +129,12 @@ class AccountsController extends Notifier<AsyncValue<void>> {
   /// Unarchives [accountId] and schedules a push.
   Future<AccountModel> unarchiveAccount(String accountId) {
     return _guardAndPush(() => _repository.unarchiveAccount(accountId));
+  }
+
+  /// Persists new `sortOrder` values for [orderedAccountIds] and schedules a
+  /// debounced upload.
+  Future<void> reorderAccounts(List<String> orderedAccountIds) {
+    return _guardAndPush(() => _repository.reorderAccounts(orderedAccountIds));
   }
 
   Future<T> _guardAndPush<T>(Future<T> Function() action) async {

@@ -67,12 +67,18 @@ depo_securities_cache | fx_rates_cache | market_quotes_cache | sync_metadata
 | ----- | ----- | ----- | ----- | 
 | `id` | `TEXT` | `PRIMARY KEY` | UUID v4 | 
 | `name` | `TEXT` | `NOT NULL` | Назва рахунку (напр. `"Monobank Чорна"`) | 
-| `account_type` | `TEXT` | `NOT NULL` | Enum: `cash`, `card`, `bank_account`, `envelope` | 
+| `account_type` | `TEXT` | `NOT NULL` | Enum: `cash`, `debit_card`, `credit_card`, `bank_account`, `other` | 
 | `currency_code` | `TEXT` | `NOT NULL` | ISO-4217 (`"UAH"`, `"USD"`, `"EUR"`, ...) | 
 | `balance` | `TEXT` | `NOT NULL DEFAULT '0'` | `Decimal` — поточний фактичний залишок | 
 | `include_in_net_worth` | `INTEGER` | `NOT NULL DEFAULT 1` | `bool` (`AC-1.1.1`) | 
 | `is_archived` | `INTEGER` | `NOT NULL DEFAULT 0` | `bool` (`AC-1.1.4`) | 
 | `sort_order` | `INTEGER` | `NOT NULL DEFAULT 0` | Порядок відображення у списку | 
+| `card_last4` | `TEXT` | `NULL` | Останні 4 цифри номера картки (для `debit_card`, `credit_card`; додано у Drift `schemaVersion = 3`) | 
+| `credit_limit` | `TEXT` | `NULL` | `Decimal?` — кредитний ліміт (для `credit_card`; додано у Drift `schemaVersion = 3`) | 
+| `grace_period_days` | `INTEGER` | `NULL` | Тривалість пільгового періоду у днях (для `credit_card`; додано у Drift `schemaVersion = 3`) | 
+| `reminder_days_before` | `INTEGER` | `NULL` | За скільки днів нагадувати до кінця пільгового періоду (`null` = вимкнено; додано у Drift `schemaVersion = 3`) | 
+| `target_amount` | `TEXT` | `NULL` | `Decimal?` — цільова сума накопичення (для `other`; додано у Drift `schemaVersion = 3`) | 
+| `bank_name` | `TEXT` | `NULL` | Опціональна назва банку або сервісу (для `debit_card`, `credit_card`, `bank_account`; додано у Drift `schemaVersion = 4`) | 
 | `created_at` | `TEXT` | `NOT NULL` | UTC ISO-8601 | 
 | `updated_at` | `TEXT` | `NOT NULL` | UTC ISO-8601 | 
 
@@ -246,7 +252,7 @@ depo_securities_cache | fx_rates_cache | market_quotes_cache | sync_metadata
 | `show_welcome_modal` | `INTEGER` | `NOT NULL DEFAULT 1` | `bool` — показувати `WelcomeModal` при запуску (додано у Drift `schemaVersion = 2`) | 
 | `updated_at` | `TEXT` | `NOT NULL` | UTC ISO-8601 | 
 
-> **Міграція Drift:** поточна версія схеми БД `AppDatabase.schemaVersion` = `2` (у `onUpgrade` для `from < 2` виконується `addColumn(userSettings, userSettings.showWelcomeModal)`). Формат JSON-бекапу залишається зворотно сумісним (`schemaVersion: 1`): якщо у старому файлі поле `showWelcomeModal` відсутнє, воно десеріалізується як `true` (`@Default(true)`).
+> **Міграція Drift:** поточна версія схеми БД `AppDatabase.schemaVersion` = `4` (`from < 2`: `addColumn(userSettings, userSettings.showWelcomeModal)`; `from < 3`: `cardLast4`, `creditLimit`, `gracePeriodDays`, `reminderDaysBefore`, `targetAmount` у `accounts`; `from < 4`: `bankName` у `accounts`). Формат JSON-бекапу залишається зворотно сумісним (`schemaVersion: 1`): опціональні поля `accounts` десеріалізуються як `null`, а відсутнє `showWelcomeModal` — як `true` (`@Default(true)`).
 
 ### 2.3. Таблиці локального кешу API та метаданих сесії (Local-Only Scope)
 
@@ -394,7 +400,7 @@ class NullableDecimalStringConverter implements JsonConverter<Decimal?, String?>
 }
 
 @JsonEnum(fieldRename: FieldRename.snake)
-enum AccountType { cash, card, bankAccount, envelope }
+enum AccountType { cash, debitCard, creditCard, bankAccount, other }
 
 @JsonEnum(fieldRename: FieldRename.snake)
 enum TransactionType {
@@ -476,6 +482,12 @@ abstract class AccountModel with _$AccountModel {
     @Default(true) bool includeInNetWorth,
     @Default(false) bool isArchived,
     @Default(0) int sortOrder,
+    String? cardLast4,
+    @NullableDecimalStringConverter() Decimal? creditLimit,
+    int? gracePeriodDays,
+    int? reminderDaysBefore,
+    @NullableDecimalStringConverter() Decimal? targetAmount,
+    String? bankName,
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _AccountModel;
@@ -818,24 +830,36 @@ abstract class VlasneBackupEnvelope with _$VlasneBackupEnvelope {
       {
         "id": "11111111-1111-4111-8111-111111111111",
         "name": "Monobank Чорна",
-        "accountType": "card",
+        "accountType": "debit_card",
         "currencyCode": "UAH",
         "balance": "45200.50",
         "includeInNetWorth": true,
         "isArchived": false,
         "sortOrder": 0,
+        "cardLast4": null,
+        "creditLimit": null,
+        "gracePeriodDays": null,
+        "reminderDaysBefore": null,
+        "targetAmount": null,
+        "bankName": "Monobank",
         "createdAt": "2026-11-01T08:00:00.000Z",
         "updatedAt": "2026-12-09T10:15:00.000Z"
       },
       {
         "id": "22222222-2222-4222-8222-222222222222",
         "name": "Валютна картка USD",
-        "accountType": "card",
+        "accountType": "debit_card",
         "currencyCode": "USD",
         "balance": "1200.00",
         "includeInNetWorth": true,
         "isArchived": false,
         "sortOrder": 1,
+        "cardLast4": null,
+        "creditLimit": null,
+        "gracePeriodDays": null,
+        "reminderDaysBefore": null,
+        "targetAmount": null,
+        "bankName": null,
         "createdAt": "2026-11-01T08:05:00.000Z",
         "updatedAt": "2026-12-09T10:15:00.000Z"
       }

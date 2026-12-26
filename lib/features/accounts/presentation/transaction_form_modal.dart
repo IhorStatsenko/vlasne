@@ -14,6 +14,7 @@ import '../../sync/models/backup_envelope.dart';
 import '../../sync/widgets/sync_error_formatter.dart';
 import '../../transactions/providers/transactions_providers.dart';
 import '../domain/account_models.dart';
+import '../domain/account_rules.dart';
 import 'accounts_providers.dart';
 
 /// Operation modes supported by the operation / balance adjustment modal.
@@ -287,10 +288,47 @@ class _TransactionFormBodyState extends ConsumerState<_TransactionFormBody> {
                 if (_isEditing && parsed == Decimal.zero) {
                   return l10n.validationPositiveAmount;
                 }
+                if (!_isEditing &&
+                    !AccountRules.isBalanceValid(
+                      accountType: selectedAccount.accountType,
+                      balance: parsed,
+                      creditLimit: selectedAccount.creditLimit,
+                    )) {
+                  if (selectedAccount.accountType == AccountType.creditCard &&
+                      selectedAccount.creditLimit != null &&
+                      selectedAccount.creditLimit! > Decimal.zero) {
+                    return l10n.validationCreditLimitExceeded(
+                      DecimalUtils.toFixedString(selectedAccount.creditLimit!),
+                      selectedAccount.currencyCode,
+                    );
+                  }
+                  return l10n.validationBalanceNonNegative;
+                }
                 return null;
               }
               if (parsed <= Decimal.zero) {
                 return l10n.validationPositiveAmount;
+              }
+              if (!_isEditing && _mode == OperationFormMode.expense) {
+                final projected = DecimalUtils.subtract(
+                  selectedAccount.balance,
+                  parsed,
+                );
+                if (!AccountRules.isBalanceValid(
+                  accountType: selectedAccount.accountType,
+                  balance: projected,
+                  creditLimit: selectedAccount.creditLimit,
+                )) {
+                  if (selectedAccount.accountType == AccountType.creditCard &&
+                      selectedAccount.creditLimit != null &&
+                      selectedAccount.creditLimit! > Decimal.zero) {
+                    return l10n.validationCreditLimitExceeded(
+                      DecimalUtils.toFixedString(selectedAccount.creditLimit!),
+                      selectedAccount.currencyCode,
+                    );
+                  }
+                  return l10n.validationBalanceNonNegative;
+                }
               }
               return null;
             },

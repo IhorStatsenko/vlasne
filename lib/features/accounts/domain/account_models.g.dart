@@ -18,6 +18,16 @@ _AccountModel _$AccountModelFromJson(Map<String, dynamic> json) =>
       includeInNetWorth: json['includeInNetWorth'] as bool? ?? true,
       isArchived: json['isArchived'] as bool? ?? false,
       sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
+      cardLast4: json['cardLast4'] as String?,
+      creditLimit: const NullableDecimalStringConverter().fromJson(
+        json['creditLimit'] as String?,
+      ),
+      gracePeriodDays: (json['gracePeriodDays'] as num?)?.toInt(),
+      reminderDaysBefore: (json['reminderDaysBefore'] as num?)?.toInt(),
+      targetAmount: const NullableDecimalStringConverter().fromJson(
+        json['targetAmount'] as String?,
+      ),
+      bankName: json['bankName'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
@@ -32,15 +42,26 @@ Map<String, dynamic> _$AccountModelToJson(_AccountModel instance) =>
       'includeInNetWorth': instance.includeInNetWorth,
       'isArchived': instance.isArchived,
       'sortOrder': instance.sortOrder,
+      'cardLast4': instance.cardLast4,
+      'creditLimit': const NullableDecimalStringConverter().toJson(
+        instance.creditLimit,
+      ),
+      'gracePeriodDays': instance.gracePeriodDays,
+      'reminderDaysBefore': instance.reminderDaysBefore,
+      'targetAmount': const NullableDecimalStringConverter().toJson(
+        instance.targetAmount,
+      ),
+      'bankName': instance.bankName,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
     };
 
 const _$AccountTypeEnumMap = {
   AccountType.cash: 'cash',
-  AccountType.card: 'card',
+  AccountType.debitCard: 'debit_card',
+  AccountType.creditCard: 'credit_card',
   AccountType.bankAccount: 'bank_account',
-  AccountType.envelope: 'envelope',
+  AccountType.other: 'other',
 };
 
 _TransactionModel _$TransactionModelFromJson(Map<String, dynamic> json) =>

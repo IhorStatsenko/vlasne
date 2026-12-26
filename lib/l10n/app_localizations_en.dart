@@ -72,6 +72,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAccountAction => 'Add Account';
 
   @override
+  String get addShortAction => 'Add';
+
+  @override
   String get viewAllAction => 'View all';
 
   @override
@@ -199,8 +202,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsTitle => 'Accounts';
 
   @override
-  String get accountsSubtitle =>
-      'Liquid balances across cards, bank accounts, cash, and envelopes.';
+  String accountsSubtitle(String amount, String currency) {
+    return 'Liquid balances: cash, cards, accounts, and other savings. Total in Net Worth: $amount $currency';
+  }
 
   @override
   String get totalIncludedLabel => 'Total included';
@@ -209,16 +213,124 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountTypeCash => 'Cash';
 
   @override
-  String get accountTypeCard => 'Card';
+  String get accountTypeDebitCard => 'Debit Card';
+
+  @override
+  String get accountTypeCreditCard => 'Credit Card';
 
   @override
   String get accountTypeBankAccount => 'Bank Account';
 
   @override
-  String get accountTypeEnvelope => 'Envelope';
+  String get accountTypeOther => 'Other';
 
   @override
-  String get includeInNetWorthBadge => 'Include in Net Worth';
+  String get accountNameSuggestionsCash => 'Wallet,Cash,Stash,Safe';
+
+  @override
+  String get accountNameSuggestionsDebitCard =>
+      'Salary,Main,Spending,Currency,Black,White';
+
+  @override
+  String get accountNameSuggestionsCreditCard =>
+      'Credit Card,Backup,Shopping,Installment';
+
+  @override
+  String get accountNameSuggestionsBankAccount =>
+      'Checking,Sole Proprietor,Currency,Savings,Deposit';
+
+  @override
+  String get accountNameSuggestionsOther =>
+      'Travel Envelope,Drone Jar,Gift,Emergency Fund,Car';
+
+  @override
+  String get bankServiceLabel => 'Bank / Service';
+
+  @override
+  String get cardNumberLabel => 'Card number';
+
+  @override
+  String get cardNumberHint => 'Last 4 digits';
+
+  @override
+  String get creditLimitLabel => 'Credit limit';
+
+  @override
+  String get gracePeriodDaysLabel => 'Grace period (days)';
+
+  @override
+  String get reminderDaysBeforePrefix => 'Remind';
+
+  @override
+  String get reminderDaysBeforeSuffix => 'days before grace period ends';
+
+  @override
+  String get targetAmountLabel => 'Target amount';
+
+  @override
+  String creditCardInfoPositive(String limit, String currency, int days) {
+    return 'Credit limit $limit $currency · Grace period $days d.';
+  }
+
+  @override
+  String creditCardInfoLimitOnly(String limit, String currency) {
+    return 'Credit limit $limit $currency';
+  }
+
+  @override
+  String creditCardInfoGraceUntil(String limit, String currency, String date) {
+    return 'Credit limit $limit $currency · Grace period until $date';
+  }
+
+  @override
+  String creditCardGraceUntilOnly(String date) {
+    return 'Grace period until $date';
+  }
+
+  @override
+  String creditLimitProgressLabel(String used, String limit, String pct) {
+    return 'Credit limit $used / $limit · $pct%';
+  }
+
+  @override
+  String targetAmountProgressLabel(String balance, String target, String pct) {
+    return 'Target amount $balance / $target · $pct%';
+  }
+
+  @override
+  String get accountCardTooltip => 'Click to open';
+
+  @override
+  String get accountDragHandleTooltip => 'Drag to reorder';
+
+  @override
+  String get accountsGroupCash => 'Cash';
+
+  @override
+  String get accountsGroupDebitCards => 'Debit Cards';
+
+  @override
+  String get accountsGroupCreditCards => 'Credit Cards';
+
+  @override
+  String get accountsGroupBankAccounts => 'Bank Accounts';
+
+  @override
+  String get accountsGroupOther => 'Other';
+
+  @override
+  String creditCardReminderTooltip(int days) {
+    return 'Remind $days days before grace period ends';
+  }
+
+  @override
+  String get includeInNetWorthBadge => 'In Net Worth';
+
+  @override
+  String get includeInNetWorthTooltip => 'Included in Net Worth';
+
+  @override
+  String get excludedFromNetWorthTooltip => 'Excluded from Net Worth';
 
   @override
   String get excludedFromNetWorthBadge => 'Excluded';
@@ -371,6 +483,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationSameAdjustment => 'New balance matches current balance';
+
+  @override
+  String get validationBalanceNonNegative =>
+      'Balance for this account cannot be negative';
+
+  @override
+  String validationCreditLimitExceeded(String limit, String currency) {
+    return 'Credit limit exceeded ($limit $currency)';
+  }
+
+  @override
+  String get validationCardNumberMinDigits => 'Enter at least 4 digits';
+
+  @override
+  String get validationNonNegativeNumber => 'Value cannot be negative';
+
+  @override
+  String get validationPositiveInteger =>
+      'Enter a whole number greater than zero';
 
   @override
   String get driveDebugTitle => 'Google Drive Sync Test (03_01)';

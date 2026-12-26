@@ -207,6 +207,9 @@ abstract final class AppTheme {
         thickness: 1,
         space: 1,
       ),
+      tooltipTheme: const TooltipThemeData(
+        waitDuration: Duration(seconds: 1),
+      ),
     );
   }
 }

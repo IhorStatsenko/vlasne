@@ -191,7 +191,7 @@ void main() {
         AccountModel(
           id: '11111111-1111-4111-8111-111111111111',
           name: accountName,
-          accountType: AccountType.card,
+          accountType: AccountType.debitCard,
           currencyCode: 'UAH',
           balance: DecimalUtils.parse('5000.00'),
           createdAt: fixedTime,
@@ -491,7 +491,7 @@ void main() {
               AccountsCompanion.insert(
                 id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
                 name: 'ID2 Local Card',
-                accountType: AccountType.card,
+                accountType: AccountType.debitCard,
                 currencyCode: 'UAH',
                 balance: Value(DecimalUtils.parse('1200.00')),
                 createdAt: fixedTime,
@@ -689,7 +689,7 @@ void main() {
                 AccountModel(
                   id: '11111111-1111-4111-8111-111111111199',
                   name: 'Existing Drive Card',
-                  accountType: AccountType.card,
+                  accountType: AccountType.debitCard,
                   currencyCode: 'EUR',
                   balance: DecimalUtils.parse('2500.00'),
                   createdAt: snapshotTime,

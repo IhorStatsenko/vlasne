@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AccountModel {
 
- String get id; String get name; AccountType get accountType; String get currencyCode;@DecimalStringConverter() Decimal get balance; bool get includeInNetWorth; bool get isArchived; int get sortOrder; DateTime get createdAt; DateTime get updatedAt;
+ String get id; String get name; AccountType get accountType; String get currencyCode;@DecimalStringConverter() Decimal get balance; bool get includeInNetWorth; bool get isArchived; int get sortOrder; String? get cardLast4;@NullableDecimalStringConverter() Decimal? get creditLimit; int? get gracePeriodDays; int? get reminderDaysBefore;@NullableDecimalStringConverter() Decimal? get targetAmount; String? get bankName; DateTime get createdAt; DateTime get updatedAt;
 /// Create a copy of AccountModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AccountModelCopyWith<AccountModel> get copyWith => _$AccountModelCopyWithImpl<A
 @override
 bool operator ==(Object other) {
   final _this = this as AccountModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.accountType, _this.accountType) || other.accountType == _this.accountType)&&(identical(other.currencyCode, _this.currencyCode) || other.currencyCode == _this.currencyCode)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.includeInNetWorth, _this.includeInNetWorth) || other.includeInNetWorth == _this.includeInNetWorth)&&(identical(other.isArchived, _this.isArchived) || other.isArchived == _this.isArchived)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.accountType, _this.accountType) || other.accountType == _this.accountType)&&(identical(other.currencyCode, _this.currencyCode) || other.currencyCode == _this.currencyCode)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.includeInNetWorth, _this.includeInNetWorth) || other.includeInNetWorth == _this.includeInNetWorth)&&(identical(other.isArchived, _this.isArchived) || other.isArchived == _this.isArchived)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.cardLast4, _this.cardLast4) || other.cardLast4 == _this.cardLast4)&&(identical(other.creditLimit, _this.creditLimit) || other.creditLimit == _this.creditLimit)&&(identical(other.gracePeriodDays, _this.gracePeriodDays) || other.gracePeriodDays == _this.gracePeriodDays)&&(identical(other.reminderDaysBefore, _this.reminderDaysBefore) || other.reminderDaysBefore == _this.reminderDaysBefore)&&(identical(other.targetAmount, _this.targetAmount) || other.targetAmount == _this.targetAmount)&&(identical(other.bankName, _this.bankName) || other.bankName == _this.bankName)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AccountModel;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.accountType,_this.currencyCode,_this.balance,_this.includeInNetWorth,_this.isArchived,_this.sortOrder,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.accountType,_this.currencyCode,_this.balance,_this.includeInNetWorth,_this.isArchived,_this.sortOrder,_this.cardLast4,_this.creditLimit,_this.gracePeriodDays,_this.reminderDaysBefore,_this.targetAmount,_this.bankName,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as AccountModel;
-  return 'AccountModel(id: ${_this.id}, name: ${_this.name}, accountType: ${_this.accountType}, currencyCode: ${_this.currencyCode}, balance: ${_this.balance}, includeInNetWorth: ${_this.includeInNetWorth}, isArchived: ${_this.isArchived}, sortOrder: ${_this.sortOrder}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'AccountModel(id: ${_this.id}, name: ${_this.name}, accountType: ${_this.accountType}, currencyCode: ${_this.currencyCode}, balance: ${_this.balance}, includeInNetWorth: ${_this.includeInNetWorth}, isArchived: ${_this.isArchived}, sortOrder: ${_this.sortOrder}, cardLast4: ${_this.cardLast4}, creditLimit: ${_this.creditLimit}, gracePeriodDays: ${_this.gracePeriodDays}, reminderDaysBefore: ${_this.reminderDaysBefore}, targetAmount: ${_this.targetAmount}, bankName: ${_this.bankName}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AccountModelCopyWith<$Res>  {
   factory $AccountModelCopyWith(AccountModel value, $Res Function(AccountModel) _then) = _$AccountModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, AccountType accountType, String currencyCode,@DecimalStringConverter() Decimal balance, bool includeInNetWorth, bool isArchived, int sortOrder, DateTime createdAt, DateTime updatedAt
+ String id, String name, AccountType accountType, String currencyCode,@DecimalStringConverter() Decimal balance, bool includeInNetWorth, bool isArchived, int sortOrder, String? cardLast4,@NullableDecimalStringConverter() Decimal? creditLimit, int? gracePeriodDays, int? reminderDaysBefore,@NullableDecimalStringConverter() Decimal? targetAmount, String? bankName, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -71,7 +71,7 @@ class _$AccountModelCopyWithImpl<$Res>
 
 /// Create a copy of AccountModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? accountType = null,Object? currencyCode = null,Object? balance = null,Object? includeInNetWorth = null,Object? isArchived = null,Object? sortOrder = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? accountType = null,Object? currencyCode = null,Object? balance = null,Object? includeInNetWorth = null,Object? isArchived = null,Object? sortOrder = null,Object? cardLast4 = freezed,Object? creditLimit = freezed,Object? gracePeriodDays = freezed,Object? reminderDaysBefore = freezed,Object? targetAmount = freezed,Object? bankName = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(AccountModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -81,7 +81,13 @@ as String,balance: null == balance ? _self.balance : balance // ignore: cast_nul
 as Decimal,includeInNetWorth: null == includeInNetWorth ? _self.includeInNetWorth : includeInNetWorth // ignore: cast_nullable_to_non_nullable
 as bool,isArchived: null == isArchived ? _self.isArchived : isArchived // ignore: cast_nullable_to_non_nullable
 as bool,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
-as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as int,cardLast4: freezed == cardLast4 ? _self.cardLast4 : cardLast4 // ignore: cast_nullable_to_non_nullable
+as String?,creditLimit: freezed == creditLimit ? _self.creditLimit : creditLimit // ignore: cast_nullable_to_non_nullable
+as Decimal?,gracePeriodDays: freezed == gracePeriodDays ? _self.gracePeriodDays : gracePeriodDays // ignore: cast_nullable_to_non_nullable
+as int?,reminderDaysBefore: freezed == reminderDaysBefore ? _self.reminderDaysBefore : reminderDaysBefore // ignore: cast_nullable_to_non_nullable
+as int?,targetAmount: freezed == targetAmount ? _self.targetAmount : targetAmount // ignore: cast_nullable_to_non_nullable
+as Decimal?,bankName: freezed == bankName ? _self.bankName : bankName // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -168,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  AccountType accountType,  String currencyCode, @DecimalStringConverter()  Decimal balance,  bool includeInNetWorth,  bool isArchived,  int sortOrder,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  AccountType accountType,  String currencyCode, @DecimalStringConverter()  Decimal balance,  bool includeInNetWorth,  bool isArchived,  int sortOrder,  String? cardLast4, @NullableDecimalStringConverter()  Decimal? creditLimit,  int? gracePeriodDays,  int? reminderDaysBefore, @NullableDecimalStringConverter()  Decimal? targetAmount,  String? bankName,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AccountModel() when $default != null:
-return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.balance,_that.includeInNetWorth,_that.isArchived,_that.sortOrder,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.balance,_that.includeInNetWorth,_that.isArchived,_that.sortOrder,_that.cardLast4,_that.creditLimit,_that.gracePeriodDays,_that.reminderDaysBefore,_that.targetAmount,_that.bankName,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -189,10 +195,10 @@ return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.b
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  AccountType accountType,  String currencyCode, @DecimalStringConverter()  Decimal balance,  bool includeInNetWorth,  bool isArchived,  int sortOrder,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  AccountType accountType,  String currencyCode, @DecimalStringConverter()  Decimal balance,  bool includeInNetWorth,  bool isArchived,  int sortOrder,  String? cardLast4, @NullableDecimalStringConverter()  Decimal? creditLimit,  int? gracePeriodDays,  int? reminderDaysBefore, @NullableDecimalStringConverter()  Decimal? targetAmount,  String? bankName,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _AccountModel():
-return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.balance,_that.includeInNetWorth,_that.isArchived,_that.sortOrder,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.balance,_that.includeInNetWorth,_that.isArchived,_that.sortOrder,_that.cardLast4,_that.creditLimit,_that.gracePeriodDays,_that.reminderDaysBefore,_that.targetAmount,_that.bankName,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +215,10 @@ return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.b
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  AccountType accountType,  String currencyCode, @DecimalStringConverter()  Decimal balance,  bool includeInNetWorth,  bool isArchived,  int sortOrder,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  AccountType accountType,  String currencyCode, @DecimalStringConverter()  Decimal balance,  bool includeInNetWorth,  bool isArchived,  int sortOrder,  String? cardLast4, @NullableDecimalStringConverter()  Decimal? creditLimit,  int? gracePeriodDays,  int? reminderDaysBefore, @NullableDecimalStringConverter()  Decimal? targetAmount,  String? bankName,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AccountModel() when $default != null:
-return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.balance,_that.includeInNetWorth,_that.isArchived,_that.sortOrder,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.balance,_that.includeInNetWorth,_that.isArchived,_that.sortOrder,_that.cardLast4,_that.creditLimit,_that.gracePeriodDays,_that.reminderDaysBefore,_that.targetAmount,_that.bankName,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -224,7 +230,7 @@ return $default(_that.id,_that.name,_that.accountType,_that.currencyCode,_that.b
 @JsonSerializable()
 
 class _AccountModel implements AccountModel {
-  const _AccountModel({required this.id, required this.name, required this.accountType, required this.currencyCode, @DecimalStringConverter() required this.balance, this.includeInNetWorth = true, this.isArchived = false, this.sortOrder = 0, required this.createdAt, required this.updatedAt});
+  const _AccountModel({required this.id, required this.name, required this.accountType, required this.currencyCode, @DecimalStringConverter() required this.balance, this.includeInNetWorth = true, this.isArchived = false, this.sortOrder = 0, this.cardLast4, @NullableDecimalStringConverter() this.creditLimit, this.gracePeriodDays, this.reminderDaysBefore, @NullableDecimalStringConverter() this.targetAmount, this.bankName, required this.createdAt, required this.updatedAt});
   factory _AccountModel.fromJson(Map<String, dynamic> json) => _$AccountModelFromJson(json);
 
 @override final  String id;
@@ -235,6 +241,12 @@ class _AccountModel implements AccountModel {
 @override@JsonKey() final  bool includeInNetWorth;
 @override@JsonKey() final  bool isArchived;
 @override@JsonKey() final  int sortOrder;
+@override final  String? cardLast4;
+@override@NullableDecimalStringConverter() final  Decimal? creditLimit;
+@override final  int? gracePeriodDays;
+@override final  int? reminderDaysBefore;
+@override@NullableDecimalStringConverter() final  Decimal? targetAmount;
+@override final  String? bankName;
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 
@@ -251,18 +263,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.accountType, accountType) || other.accountType == accountType)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.includeInNetWorth, includeInNetWorth) || other.includeInNetWorth == includeInNetWorth)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.accountType, accountType) || other.accountType == accountType)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.includeInNetWorth, includeInNetWorth) || other.includeInNetWorth == includeInNetWorth)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.cardLast4, cardLast4) || other.cardLast4 == cardLast4)&&(identical(other.creditLimit, creditLimit) || other.creditLimit == creditLimit)&&(identical(other.gracePeriodDays, gracePeriodDays) || other.gracePeriodDays == gracePeriodDays)&&(identical(other.reminderDaysBefore, reminderDaysBefore) || other.reminderDaysBefore == reminderDaysBefore)&&(identical(other.targetAmount, targetAmount) || other.targetAmount == targetAmount)&&(identical(other.bankName, bankName) || other.bankName == bankName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,accountType,currencyCode,balance,includeInNetWorth,isArchived,sortOrder,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,name,accountType,currencyCode,balance,includeInNetWorth,isArchived,sortOrder,cardLast4,creditLimit,gracePeriodDays,reminderDaysBefore,targetAmount,bankName,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'AccountModel(id: $id, name: $name, accountType: $accountType, currencyCode: $currencyCode, balance: $balance, includeInNetWorth: $includeInNetWorth, isArchived: $isArchived, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'AccountModel(id: $id, name: $name, accountType: $accountType, currencyCode: $currencyCode, balance: $balance, includeInNetWorth: $includeInNetWorth, isArchived: $isArchived, sortOrder: $sortOrder, cardLast4: $cardLast4, creditLimit: $creditLimit, gracePeriodDays: $gracePeriodDays, reminderDaysBefore: $reminderDaysBefore, targetAmount: $targetAmount, bankName: $bankName, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -273,7 +285,7 @@ abstract mixin class _$AccountModelCopyWith<$Res> implements $AccountModelCopyWi
   factory _$AccountModelCopyWith(_AccountModel value, $Res Function(_AccountModel) _then) = __$AccountModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, AccountType accountType, String currencyCode,@DecimalStringConverter() Decimal balance, bool includeInNetWorth, bool isArchived, int sortOrder, DateTime createdAt, DateTime updatedAt
+ String id, String name, AccountType accountType, String currencyCode,@DecimalStringConverter() Decimal balance, bool includeInNetWorth, bool isArchived, int sortOrder, String? cardLast4,@NullableDecimalStringConverter() Decimal? creditLimit, int? gracePeriodDays, int? reminderDaysBefore,@NullableDecimalStringConverter() Decimal? targetAmount, String? bankName, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -290,7 +302,7 @@ class __$AccountModelCopyWithImpl<$Res>
 
 /// Create a copy of AccountModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? accountType = null,Object? currencyCode = null,Object? balance = null,Object? includeInNetWorth = null,Object? isArchived = null,Object? sortOrder = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? accountType = null,Object? currencyCode = null,Object? balance = null,Object? includeInNetWorth = null,Object? isArchived = null,Object? sortOrder = null,Object? cardLast4 = freezed,Object? creditLimit = freezed,Object? gracePeriodDays = freezed,Object? reminderDaysBefore = freezed,Object? targetAmount = freezed,Object? bankName = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_AccountModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -300,7 +312,13 @@ as String,balance: null == balance ? _self.balance : balance // ignore: cast_nul
 as Decimal,includeInNetWorth: null == includeInNetWorth ? _self.includeInNetWorth : includeInNetWorth // ignore: cast_nullable_to_non_nullable
 as bool,isArchived: null == isArchived ? _self.isArchived : isArchived // ignore: cast_nullable_to_non_nullable
 as bool,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
-as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as int,cardLast4: freezed == cardLast4 ? _self.cardLast4 : cardLast4 // ignore: cast_nullable_to_non_nullable
+as String?,creditLimit: freezed == creditLimit ? _self.creditLimit : creditLimit // ignore: cast_nullable_to_non_nullable
+as Decimal?,gracePeriodDays: freezed == gracePeriodDays ? _self.gracePeriodDays : gracePeriodDays // ignore: cast_nullable_to_non_nullable
+as int?,reminderDaysBefore: freezed == reminderDaysBefore ? _self.reminderDaysBefore : reminderDaysBefore // ignore: cast_nullable_to_non_nullable
+as int?,targetAmount: freezed == targetAmount ? _self.targetAmount : targetAmount // ignore: cast_nullable_to_non_nullable
+as Decimal?,bankName: freezed == bankName ? _self.bankName : bankName // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));

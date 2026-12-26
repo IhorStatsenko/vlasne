@@ -127,6 +127,10 @@ class DashboardScreen extends ConsumerWidget {
       onViewAll: () => onDestinationSelected(1),
     );
 
+    final theme = Theme.of(context);
+    final colors = context.vlasneColors;
+    final pagePadding = isExpanded ? VlasneSpacing.xl : VlasneSpacing.lg;
+
     return VlasneScaffold(
       appBar: appBar,
       destinations: destinations,
@@ -139,19 +143,72 @@ class DashboardScreen extends ConsumerWidget {
       railTrailing: railTrailing,
       onRefresh: refreshRates,
       slivers: <Widget>[
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: VlasneStickyHeaderDelegate(
+            title: l10n.dashboardTitle,
+            titleStyle: (isDesktopGrid
+                    ? theme.textTheme.headlineMedium
+                    : theme.textTheme.titleLarge)
+                ?.copyWith(fontWeight: FontWeight.w700),
+            horizontalPadding: pagePadding,
+            topPadding: pagePadding,
+            backgroundColor: theme.scaffoldBackgroundColor,
+            dividerColor: colors.cardBorder,
+            trailing: isExpanded
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      IconButton.outlined(
+                        tooltip: l10n.refreshAction,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size.square(
+                            kVlasneHeaderButtonHeight,
+                          ),
+                          maximumSize: const Size.square(
+                            kVlasneHeaderButtonHeight,
+                          ),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: refreshRates,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                      ),
+                      if (onAddOperation != null) ...<Widget>[
+                        const SizedBox(width: VlasneSpacing.sm),
+                        FilledButton.icon(
+                          style: vlasneCompactHeaderButtonStyle(),
+                          onPressed: onAddOperation,
+                          icon: const Icon(Icons.add, size: 18),
+                          label: Text(
+                            l10n.addOperationAction,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ],
+                  )
+                : null,
+          ),
+        ),
         SliverPadding(
-          padding: EdgeInsets.all(
-            isExpanded ? VlasneSpacing.xl : VlasneSpacing.lg,
+          padding: EdgeInsets.fromLTRB(
+            pagePadding,
+            0,
+            pagePadding,
+            pagePadding,
           ),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _DashboardHeader(
-                  isDesktopGrid: isDesktopGrid,
-                  isExpanded: isExpanded,
-                  onRefresh: refreshRates,
-                  onAddOperation: onAddOperation,
+                Text(
+                  l10n.netWorthSubtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 SizedBox(
                   height: isDesktopGrid ? VlasneSpacing.xl : VlasneSpacing.lg,
@@ -269,68 +326,6 @@ class DashboardScreen extends ConsumerWidget {
           },
         );
       },
-    );
-  }
-}
-
-class _DashboardHeader extends StatelessWidget {
-  const _DashboardHeader({
-    required this.isDesktopGrid,
-    required this.isExpanded,
-    required this.onRefresh,
-    this.onAddOperation,
-  });
-
-  final bool isDesktopGrid;
-  final bool isExpanded;
-  final Future<void> Function() onRefresh;
-  final VoidCallback? onAddOperation;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l10n.dashboardTitle,
-                style: (isDesktopGrid
-                        ? theme.textTheme.headlineMedium
-                        : theme.textTheme.titleLarge)
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: VlasneSpacing.xs),
-              Text(
-                l10n.netWorthSubtitle,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (isExpanded) ...<Widget>[
-          IconButton.outlined(
-            tooltip: l10n.refreshAction,
-            onPressed: onRefresh,
-            icon: const Icon(Icons.refresh_rounded, size: 20),
-          ),
-          if (onAddOperation != null) ...<Widget>[
-            const SizedBox(width: VlasneSpacing.sm),
-            FilledButton.icon(
-              onPressed: onAddOperation,
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(l10n.addOperationAction),
-            ),
-          ],
-        ],
-      ],
     );
   }
 }

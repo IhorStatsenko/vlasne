@@ -6,6 +6,7 @@ import '../../../core/models/enums.dart';
 import '../../../core/utils/decimal_utils.dart';
 import '../../../core/utils/uuid_utils.dart';
 import '../domain/account_models.dart';
+import '../domain/account_rules.dart';
 
 /// Drift-backed repository for liquid accounts using exact [Decimal] arithmetic.
 class AccountsRepository {
@@ -70,6 +71,12 @@ class AccountsRepository {
     required Decimal balance,
     bool includeInNetWorth = true,
     int? sortOrder,
+    String? cardLast4,
+    Decimal? creditLimit,
+    int? gracePeriodDays,
+    int? reminderDaysBefore,
+    Decimal? targetAmount,
+    String? bankName,
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
@@ -79,6 +86,34 @@ class AccountsRepository {
     final normalizedCurrency = currencyCode.trim().toUpperCase();
     final now = _clock();
     final roundedBalance = DecimalUtils.round(balance);
+    final normalizedCardLast4 = AccountRules.supportsCardNumber(accountType)
+        ? AccountRules.extractCardLast4(cardLast4)
+        : null;
+    final normalizedCreditLimit =
+        accountType == AccountType.creditCard && creditLimit != null
+        ? DecimalUtils.round(creditLimit)
+        : null;
+    final normalizedGraceDays = accountType == AccountType.creditCard
+        ? gracePeriodDays
+        : null;
+    final normalizedReminderDays = accountType == AccountType.creditCard
+        ? reminderDaysBefore
+        : null;
+    final normalizedTargetAmount =
+        accountType == AccountType.other && targetAmount != null
+        ? DecimalUtils.round(targetAmount)
+        : null;
+    final normalizedBankName = AccountRules.supportsBankName(accountType)
+        ? AccountRules.normalizeBankName(bankName)
+        : null;
+
+    AccountRules.assertBalanceValid(
+      accountType: accountType,
+      balance: roundedBalance,
+      creditLimit: normalizedCreditLimit,
+      currencyCode: normalizedCurrency,
+    );
+
     final accountId = id ?? UuidUtils.generateV4();
 
     return _db.transaction(() async {
@@ -95,6 +130,12 @@ class AccountsRepository {
               includeInNetWorth: Value(includeInNetWorth),
               isArchived: const Value(false),
               sortOrder: Value(resolvedSortOrder),
+              cardLast4: Value(normalizedCardLast4),
+              creditLimit: Value(normalizedCreditLimit),
+              gracePeriodDays: Value(normalizedGraceDays),
+              reminderDaysBefore: Value(normalizedReminderDays),
+              targetAmount: Value(normalizedTargetAmount),
+              bankName: Value(normalizedBankName),
               createdAt: now,
               updatedAt: now,
             ),
@@ -109,6 +150,12 @@ class AccountsRepository {
         includeInNetWorth: includeInNetWorth,
         isArchived: false,
         sortOrder: resolvedSortOrder,
+        cardLast4: normalizedCardLast4,
+        creditLimit: normalizedCreditLimit,
+        gracePeriodDays: normalizedGraceDays,
+        reminderDaysBefore: normalizedReminderDays,
+        targetAmount: normalizedTargetAmount,
+        bankName: normalizedBankName,
         createdAt: now,
         updatedAt: now,
       );
@@ -123,6 +170,12 @@ class AccountsRepository {
     required String currencyCode,
     required bool includeInNetWorth,
     int? sortOrder,
+    String? cardLast4,
+    Decimal? creditLimit,
+    int? gracePeriodDays,
+    int? reminderDaysBefore,
+    Decimal? targetAmount,
+    String? bankName,
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
@@ -132,8 +185,36 @@ class AccountsRepository {
     final normalizedCurrency = currencyCode.trim().toUpperCase();
     final now = _clock();
 
+    final normalizedCardLast4 = AccountRules.supportsCardNumber(accountType)
+        ? AccountRules.extractCardLast4(cardLast4)
+        : null;
+    final normalizedCreditLimit =
+        accountType == AccountType.creditCard && creditLimit != null
+        ? DecimalUtils.round(creditLimit)
+        : null;
+    final normalizedGraceDays = accountType == AccountType.creditCard
+        ? gracePeriodDays
+        : null;
+    final normalizedReminderDays = accountType == AccountType.creditCard
+        ? reminderDaysBefore
+        : null;
+    final normalizedTargetAmount =
+        accountType == AccountType.other && targetAmount != null
+        ? DecimalUtils.round(targetAmount)
+        : null;
+    final normalizedBankName = AccountRules.supportsBankName(accountType)
+        ? AccountRules.normalizeBankName(bankName)
+        : null;
+
     return _db.transaction(() async {
       final existing = await _requireRow(accountId);
+      AccountRules.assertBalanceValid(
+        accountType: accountType,
+        balance: existing.balance,
+        creditLimit: normalizedCreditLimit,
+        currencyCode: normalizedCurrency,
+      );
+
       final nextSortOrder = sortOrder ?? existing.sortOrder;
 
       await (_db.update(
@@ -145,6 +226,12 @@ class AccountsRepository {
           currencyCode: Value(normalizedCurrency),
           includeInNetWorth: Value(includeInNetWorth),
           sortOrder: Value(nextSortOrder),
+          cardLast4: Value(normalizedCardLast4),
+          creditLimit: Value(normalizedCreditLimit),
+          gracePeriodDays: Value(normalizedGraceDays),
+          reminderDaysBefore: Value(normalizedReminderDays),
+          targetAmount: Value(normalizedTargetAmount),
+          bankName: Value(normalizedBankName),
           updatedAt: Value(now),
         ),
       );
@@ -155,6 +242,12 @@ class AccountsRepository {
         currencyCode: normalizedCurrency,
         includeInNetWorth: includeInNetWorth,
         sortOrder: nextSortOrder,
+        cardLast4: normalizedCardLast4,
+        creditLimit: normalizedCreditLimit,
+        gracePeriodDays: normalizedGraceDays,
+        reminderDaysBefore: normalizedReminderDays,
+        targetAmount: normalizedTargetAmount,
+        bankName: normalizedBankName,
         updatedAt: now,
       );
     });
@@ -235,11 +328,20 @@ class AccountsRepository {
     String accountId,
     Decimal signedDelta, {
     DateTime? updatedAt,
+    bool validateConstraint = true,
   }) async {
     final existing = await _requireRow(accountId);
     final nextBalance = DecimalUtils.round(
       DecimalUtils.add(existing.balance, signedDelta),
     );
+    if (validateConstraint) {
+      AccountRules.assertBalanceValid(
+        accountType: existing.accountType,
+        balance: nextBalance,
+        creditLimit: existing.creditLimit,
+        currencyCode: existing.currencyCode,
+      );
+    }
     await (_db.update(
       _db.accounts,
     )..where((t) => t.id.equals(accountId))).write(
@@ -258,9 +360,18 @@ class AccountsRepository {
     String accountId,
     Decimal newBalance, {
     DateTime? updatedAt,
+    bool validateConstraint = true,
   }) async {
-    await _requireRow(accountId);
+    final existing = await _requireRow(accountId);
     final rounded = DecimalUtils.round(newBalance);
+    if (validateConstraint) {
+      AccountRules.assertBalanceValid(
+        accountType: existing.accountType,
+        balance: rounded,
+        creditLimit: existing.creditLimit,
+        currencyCode: existing.currencyCode,
+      );
+    }
     await (_db.update(
       _db.accounts,
     )..where((t) => t.id.equals(accountId))).write(
@@ -270,6 +381,25 @@ class AccountsRepository {
       ),
     );
     return rounded;
+  }
+
+  /// Persists sequential `sortOrder` values for [orderedAccountIds] inside a
+  /// single transaction so drag-and-drop reordering survives restarts.
+  Future<void> reorderAccounts(List<String> orderedAccountIds) async {
+    if (orderedAccountIds.isEmpty) return;
+    final now = _clock();
+    await _db.transaction(() async {
+      for (var i = 0; i < orderedAccountIds.length; i++) {
+        await (_db.update(
+          _db.accounts,
+        )..where((t) => t.id.equals(orderedAccountIds[i]))).write(
+          AccountsCompanion(
+            sortOrder: Value(i),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+    });
   }
 
   /// Recalculates and persists [accountId]'s balance by summing all recorded
@@ -320,6 +450,12 @@ class AccountsRepository {
     includeInNetWorth: row.includeInNetWorth,
     isArchived: row.isArchived,
     sortOrder: row.sortOrder,
+    cardLast4: row.cardLast4,
+    creditLimit: row.creditLimit,
+    gracePeriodDays: row.gracePeriodDays,
+    reminderDaysBefore: row.reminderDaysBefore,
+    targetAmount: row.targetAmount,
+    bankName: row.bankName,
     createdAt: row.createdAt.toUtc(),
     updatedAt: row.updatedAt.toUtc(),
   );

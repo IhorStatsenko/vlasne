@@ -15,19 +15,52 @@ abstract final class VlasneFormatters {
   static String accountTypeLabel(AppLocalizations l10n, AccountType type) {
     return switch (type) {
       AccountType.cash => l10n.accountTypeCash,
-      AccountType.card => l10n.accountTypeCard,
+      AccountType.debitCard => l10n.accountTypeDebitCard,
+      AccountType.creditCard => l10n.accountTypeCreditCard,
       AccountType.bankAccount => l10n.accountTypeBankAccount,
-      AccountType.envelope => l10n.accountTypeEnvelope,
+      AccountType.other => l10n.accountTypeOther,
     };
+  }
+
+  /// Returns the localized plural section header label for an [AccountType]
+  /// group on the Accounts screen.
+  static String accountGroupLabel(AppLocalizations l10n, AccountType type) {
+    return switch (type) {
+      AccountType.cash => l10n.accountsGroupCash,
+      AccountType.debitCard => l10n.accountsGroupDebitCards,
+      AccountType.creditCard => l10n.accountsGroupCreditCards,
+      AccountType.bankAccount => l10n.accountsGroupBankAccounts,
+      AccountType.other => l10n.accountsGroupOther,
+    };
+  }
+
+  /// Returns the localized list of suggested account names for [type].
+  static List<String> accountNameSuggestions(
+    AppLocalizations l10n,
+    AccountType type,
+  ) {
+    final raw = switch (type) {
+      AccountType.cash => l10n.accountNameSuggestionsCash,
+      AccountType.debitCard => l10n.accountNameSuggestionsDebitCard,
+      AccountType.creditCard => l10n.accountNameSuggestionsCreditCard,
+      AccountType.bankAccount => l10n.accountNameSuggestionsBankAccount,
+      AccountType.other => l10n.accountNameSuggestionsOther,
+    };
+    return raw
+        .split(',')
+        .map((item) => item.trim())
+        .where((item) => item.isNotEmpty)
+        .toList(growable: false);
   }
 
   /// Returns the Material icon for an [AccountType].
   static IconData accountTypeIcon(AccountType type) {
     return switch (type) {
       AccountType.cash => Icons.payments_outlined,
-      AccountType.card => Icons.credit_card_outlined,
+      AccountType.debitCard => Icons.credit_card_outlined,
+      AccountType.creditCard => Icons.credit_score_outlined,
       AccountType.bankAccount => Icons.account_balance_outlined,
-      AccountType.envelope => Icons.mail_outline,
+      AccountType.other => Icons.savings_outlined,
     };
   }
 

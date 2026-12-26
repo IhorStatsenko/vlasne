@@ -7,7 +7,7 @@ import '../../../core/models/enums.dart';
 part 'account_models.freezed.dart';
 part 'account_models.g.dart';
 
-/// Liquid account (cash, card, bank account, or savings envelope).
+/// Liquid account (cash, debit/credit card, bank account, or other savings).
 @freezed
 abstract class AccountModel with _$AccountModel {
   const factory AccountModel({
@@ -19,6 +19,12 @@ abstract class AccountModel with _$AccountModel {
     @Default(true) bool includeInNetWorth,
     @Default(false) bool isArchived,
     @Default(0) int sortOrder,
+    String? cardLast4,
+    @NullableDecimalStringConverter() Decimal? creditLimit,
+    int? gracePeriodDays,
+    int? reminderDaysBefore,
+    @NullableDecimalStringConverter() Decimal? targetAmount,
+    String? bankName,
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _AccountModel;
