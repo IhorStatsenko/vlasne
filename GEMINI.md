@@ -51,3 +51,10 @@ Reference module specifications in `docs/modules/`, technical overview in `docs/
 - **Verification:** After making code changes, run **only** `flutter analyze` (and `flutter test` when tests exist) to verify compilation and lint rules.
 - **Dependencies:** Do not modify `pubspec.yaml` or add new packages without explicit user confirmation.
 - **Copyable Output:** Always output shell commands, terminal URLs, and other copy-pasteable strings inside fenced code blocks using plain text URLs (never wrap URLs inside commands as Markdown links).
+* **Release Cleanup Audit (Post-Milestone):** At the end of each major milestone/release (starting with `v0.1`), run a read-only audit before moving to the next phase:
+  1. Run `dart fix --dry-run` to spot deprecations or auto-fixable lints.
+  2. Scan `lib/` (excluding generated files and `lib/l10n/`) for unused `.dart` files, dead public widgets/providers, or leftover legacy/debug code (e.g., unused UI wiring).
+  3. Cross-check `lib/l10n/app_uk.arb` and `app_en.arb` to list orphaned localization keys.
+  4. Review `pubspec.yaml` dependencies against actual imports in `lib/` and `test/`.
+  5. Identify oversized files or duplicated helpers that are good candidates for refactoring.
+  *(Do NOT delete or refactor automatically during the audit — output a categorized report for user approval first.)*
